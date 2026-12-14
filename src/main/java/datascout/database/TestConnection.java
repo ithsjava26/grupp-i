@@ -1,4 +1,4 @@
-package org.example;
+package datascout.database;
 
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
