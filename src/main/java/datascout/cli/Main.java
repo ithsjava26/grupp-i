@@ -13,8 +13,9 @@ public class Main {
         }
 
         try (MongoClient mongoClient = MongoClients.create(uri)){
-        /* Mellan detta try/catch block kommer hela programmet köras!
-        på detta sätt behöver vi bara koppla upp oss en gång till clustret.*/
+            // Hela programmet körs här, medan databasanslutningen är öppen.
+            // På så sätt behöver vi bara koppla upp oss en gång till klustret.
+            new CommandLoop().run();
 
         } catch (Exception e) {
         System.err.println("Ett fel uppstod med databasanslutningen: " + e.getMessage());
