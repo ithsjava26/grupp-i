@@ -19,7 +19,7 @@ public class Main {
         på detta sätt behöver vi bara koppla upp oss en gång till clustret.*/
            // MongoDatabase database = mongoClient.getDatabase("Testdata");
           //  DocumentRepository documentRepository = new DocumentRepository(database);
-
+            new CommandLoop().run();
 
         } catch (Exception e) {
         System.err.println("Ett fel uppstod med databasanslutningen: " + e.getMessage());
