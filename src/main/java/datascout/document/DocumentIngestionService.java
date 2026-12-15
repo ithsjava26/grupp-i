@@ -57,26 +57,26 @@ public class DocumentIngestionService {
                 return;
             }
 
-            // 3. Räkna ut SHA-256 och kolla dubblett
+            // 3. Räkna ut SHA-256 och skapa en enhetlig relativ sökväg (fungerar lika på Windows & Mac)
             String hash = calculateSha256(content);
-            String absolutePath = filePath.toAbsolutePath().toString();
+            String normalizedRelativePath = filePath.normalize().toString().replace("\\", "/");
 
-            if (repository.existsWithHash(absolutePath, hash)) {
-                System.out.println("Oförändrad (hoppar över): " + fileName);
+            if (repository.existsWithHash(normalizedRelativePath, hash)) {
+                System.out.println("Oförändrad (hoppar över): " + normalizedRelativePath);
                 return;
             }
 
             // 4. Skapa modellobjekt och spara via repositoryt
             StoredDocument storedDoc = new StoredDocument(
                     fileName,
-                    absolutePath,
+                    normalizedRelativePath,
                     LocalDateTime.now(),
                     hash,
                     content
             );
 
             ObjectId savedId = repository.save(storedDoc);
-            System.out.println("Sparade '" + fileName + "' med ID: " + savedId);
+            System.out.println("Sparade '" + normalizedRelativePath + "' med ID: " + savedId);
 
         } catch (IOException e) {
             System.err.println("Kunde inte läsa " + fileName + ": " + e.getMessage());
