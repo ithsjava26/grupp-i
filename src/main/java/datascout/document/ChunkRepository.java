@@ -3,6 +3,7 @@ package datascout.document;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
+import datascout.model.DocumentChunk;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 
@@ -21,18 +22,23 @@ public class ChunkRepository {
     }
 
 
-    public void saveChunks(ObjectId documentId, String fileName, List<String> textParts) {
-        if (textParts == null || textParts.isEmpty()) {
+    public void saveChunks(List<DocumentChunk> chunks) {
+        if (chunks == null || chunks.isEmpty()) {
             return;
         }
 
         List<Document> bsonDocs = new ArrayList<>();
-        for (int i = 0; i < textParts.size(); i++) {
+        for (DocumentChunk chunk : chunks) {
             Document doc = new Document()
-                    .append("documentId", documentId)
-                    .append("fileName", fileName)
-                    .append("chunkIndex", i)
-                    .append("text", textParts.get(i));
+                    .append("documentId", chunk.getDocumentId())
+                    .append("fileName", chunk.getFileName())
+                    .append("chunkIndex", chunk.getChunkIndex())
+                    .append("text", chunk.getText());
+
+            if (chunk.getEmbedding() != null) {
+                doc.append("embedding", chunk.getEmbedding());
+            }
+
             bsonDocs.add(doc);
         }
 

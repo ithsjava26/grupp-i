@@ -3,27 +3,56 @@ package datascout.cli;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoDatabase;
+import datascout.document.ChunkRepository;
+import datascout.document.DocumentIngestionService;
 import datascout.document.DocumentRepository;
+import datascout.cache.RedisCache;
+import datascout.document.TextChunker;
+import datascout.search.EmbeddingService;
+import redis.clients.jedis.RedisClient;
 
-public class Main {
-    public static void  main() {
-        String uri = System.getenv("MONGODB_URI");
+    public class Main {
+        public static void  main() {
+            String uri = System.getenv("MONGODB_URI");
 
-        if (uri == null || uri.isBlank()) {
-            System.err.println("Fel: Miljövariabeln MONGODB_URI saknas!");
-            return;
+            if (uri == null || uri.isBlank()) {
+                System.err.println("Fel: Miljövariabeln MONGODB_URI saknas!");
+                return;
+            }
+
+            // Adress till Redis. Standard är localhost:6379, ändras i AppConfig.
+
+            String redisHost = System.getenv().getOrDefault("REDIS_HOST", AppConfig.DEFAULT_REDIS_HOST);
+            int redisPort = Integer.parseInt(System.getenv().getOrDefault("REDIS_PORT", AppConfig.DEFAULT_REDIS_PORT));
+
+            try (MongoClient mongoClient = MongoClients.create(uri);
+                RedisClient redisClient = RedisClient.create(redisHost, redisPort)) {
+
+            /* Mellan detta try/catch block kommer hela programmet köras!
+            på detta sätt behöver vi bara koppla upp oss en gång till clustret.*/
+
+                MongoDatabase database = mongoClient.getDatabase(AppConfig.DATABASE_NAME);
+                DocumentRepository documentRepository = new DocumentRepository(database);
+                ChunkRepository chunkRepository = new ChunkRepository(database);
+                TextChunker textChunker = new TextChunker(AppConfig.CHUNK_SIZE, AppConfig.CHUNK_OVERLAP);
+                RedisCache redisCache = new RedisCache(redisClient);
+
+                /*
+                DocumentIngestionService skapas inte här, utan först när användaren skriver "import".
+                Varför: den behöver EmbeddingService, som kräver miljövariabeln OPENROUTER_API_KEY
+                och ger fel om den saknas. Skapade vi den här skulle hela programmet krascha vid start.
+                Nu startar programmet alltid, och bara "import" ger ett felmeddelande utan nyckel.
+                "() ->" är en Supplier: en beskrivning av hur tjänsten skapas, som CommandLoop
+                kör först när den behövs.
+                 */
+
+                new CommandLoop(documentRepository, redisCache,
+                        () -> new DocumentIngestionService(
+                                documentRepository, chunkRepository, textChunker, new EmbeddingService()))
+                        .run();
+
+            } catch (Exception e) {
+            System.err.println("Ett fel uppstod med databasanslutningen: " + e.getMessage());
         }
-
-        try (MongoClient mongoClient = MongoClients.create(uri)){
-        /* Mellan detta try/catch block kommer hela programmet köras!
-        på detta sätt behöver vi bara koppla upp oss en gång till clustret.*/
-
-            MongoDatabase database = mongoClient.getDatabase("Testdata");
-            DocumentRepository documentRepository = new DocumentRepository(database);
-            new CommandLoop(documentRepository).run();
-
-        } catch (Exception e) {
-        System.err.println("Ett fel uppstod med databasanslutningen: " + e.getMessage());
-    }
     }
 }
