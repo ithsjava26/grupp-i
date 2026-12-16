@@ -1,6 +1,8 @@
 package datascout.document;
 
+import datascout.model.DocumentChunk;
 import datascout.model.StoredDocument;
+import datascout.search.EmbeddingService;
 import org.bson.types.ObjectId;
 
 import java.io.IOException;
@@ -10,6 +12,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.stream.Stream;
@@ -19,14 +22,17 @@ public class DocumentIngestionService {
     private final DocumentRepository documentRepository;
     private final ChunkRepository chunkRepository;
     private final TextChunker textChunker;
+    private final EmbeddingService embeddingService;
     private static final List<String> ALLOWED_EXTENSIONS = List.of(".txt", ".md");
 
     public DocumentIngestionService(DocumentRepository documentRepository,
                                     ChunkRepository chunkRepository,
-                                    TextChunker textChunker) {
+                                    TextChunker textChunker,
+                                    EmbeddingService embeddingService) {
         this.documentRepository = documentRepository;
         this.chunkRepository = chunkRepository;
         this.textChunker = textChunker;
+        this.embeddingService = embeddingService;
     }
 
     public void ingestDirectory(String folderPath) {
@@ -72,7 +78,11 @@ public class DocumentIngestionService {
                 return;
             }
 
-            // 4. Skapa modellobjekt och spara via repositoryt
+            // 4. Delar upp i chunks och hämtar embeddings Innan dokumentet sparas i DB
+            List<String> textParts = textChunker.chunkText(content);
+            List<List<Double>> embeddings = embeddingService.createEmbeddings(textParts);
+
+            // 5. Skapa modellobjekt och spara huvud-dokumentet
             StoredDocument storedDoc = new StoredDocument(
                     fileName,
                     normalizedRelativePath,
@@ -80,21 +90,30 @@ public class DocumentIngestionService {
                     hash,
                     content
             );
-
             ObjectId savedId = documentRepository.save(storedDoc);
 
-
-
-            //5. Använder textChunker för att dela upp texten i delar
+            // 6. Spara alla chunks med sina embeddings
             chunkRepository.deleteByDocumentId(savedId);
-            List<String> textParts = textChunker.chunkText(content);
-            chunkRepository.saveChunks(savedId, fileName, textParts);
-            //TODO generera och lägga till embeddings!
 
-            System.out.println("Sparade '" + normalizedRelativePath + "' (" + textParts.size() + " chunks)");
+            List<DocumentChunk> chunks = new ArrayList<>();
+            for (int i = 0; i < textParts.size(); i++) {
+                chunks.add(new DocumentChunk(
+                        savedId,
+                        fileName,
+                        i,
+                        textParts.get(i),
+                        embeddings.get(i)
+                ));
+            }
+
+            chunkRepository.saveChunks(chunks);
+            System.out.println("Sparade '" + normalizedRelativePath + "' (" + chunks.size() + " chunks)");
 
         } catch (IOException e) {
-            System.err.println("Kunde inte läsa " + fileName + ": " + e.getMessage());
+            System.err.println("Fel vid läsning eller embedding-anrop för " + fileName + ": " + e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println("Embedding-anropet avbröts för " + fileName + ": " + e.getMessage());
         }
     }
 
