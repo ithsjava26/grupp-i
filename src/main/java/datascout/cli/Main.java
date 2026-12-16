@@ -17,9 +17,10 @@ public class Main {
         try (MongoClient mongoClient = MongoClients.create(uri)){
         /* Mellan detta try/catch block kommer hela programmet köras!
         på detta sätt behöver vi bara koppla upp oss en gång till clustret.*/
-           // MongoDatabase database = mongoClient.getDatabase("Testdata");
-          //  DocumentRepository documentRepository = new DocumentRepository(database);
-            new CommandLoop().run();
+
+            MongoDatabase database = mongoClient.getDatabase("Testdata");
+            DocumentRepository documentRepository = new DocumentRepository(database);
+            new CommandLoop(documentRepository).run();
 
         } catch (Exception e) {
         System.err.println("Ett fel uppstod med databasanslutningen: " + e.getMessage());
