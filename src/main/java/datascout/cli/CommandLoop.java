@@ -3,7 +3,7 @@ package datascout.cli;
 /*
  * Kommandoloopen för CLI:t. Läser kommandon från terminalen och skriver ut
  * svar eller felmeddelanden. Arbetet görs i andra paket, CLI:t anropar dem.
- * Stöder just nu {@code help} och {@code exit}. Nya kommandon läggs till i {@link #run()}.
+ * Stöder just nu {@code help} och {@code exit}. Stubbar finns för import, search, vsearch, history och stats.
  */
 
 public class CommandLoop {
@@ -20,11 +20,23 @@ public class CommandLoop {
             }
             line = line.trim();
 
+            //TODO byt ut stubbar mot riktiga anrop när de andra packages är redo.
+
             if (line.equals("help")) {
                 printHelp();
             } else if (line.equals("exit")) {
                 IO.println("Hej då!");
                 break;
+            } else if (line.equals("import")) {
+                IO.println("import: inte implementerat än.");
+            } else if (line.equals("search")) {
+                IO.println("search: inte implementerat än.");
+            } else if (line.equals("vsearch")) {
+                IO.println("vsearch: inte implementerat än.");
+            } else if (line.equals("history")) {
+                IO.println("history: inte implementerat än.");
+            } else if (line.equals("stats")) {
+                IO.println("stats: inte implementerat än.");
             } else if (!line.isEmpty()) {
                 IO.println("Okänt kommando: " + line + ". Skriv 'help'.");
             }
@@ -33,7 +45,12 @@ public class CommandLoop {
 
     private void printHelp() {
         IO.println("Kommandon:");
-        IO.println("  help   visa hjälp");
-        IO.println("  exit   avsluta");
+        IO.println("  help      visa hjälp");
+        IO.println("  import    importera .txt/.md-filer");
+        IO.println("  search    fulltextsökning");
+        IO.println("  vsearch   vektorsökning");
+        IO.println("  history   visa sökhistorik");
+        IO.println("  stats     visa statistik");
+        IO.println("  exit      avsluta");
     }
 }
