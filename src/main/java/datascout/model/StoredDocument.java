@@ -4,10 +4,6 @@ import java.time.LocalDateTime;
 
 public class StoredDocument {
 
-    /* Förstod det som att det är olika namnkonventioner i mongoDB och i java, där mongoDB eg är "filename". Men tänker
-    att det finns en vinning i att det är samma namn genom hela projektet när det är vårt första inom detta ämne. Vill
-    vi ändra till MongoDB-konventionen sen på dess fält går det säkert bra att ändra./T
-     */
     private final String fileName;
     private final String filePath;
     private final LocalDateTime timestamp;
