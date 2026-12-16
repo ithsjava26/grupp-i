@@ -89,6 +89,7 @@ public class DocumentIngestionService {
             chunkRepository.deleteByDocumentId(savedId);
             List<String> textParts = textChunker.chunkText(content);
             chunkRepository.saveChunks(savedId, fileName, textParts);
+            //TODO generera och lägga till embeddings!
 
             System.out.println("Sparade '" + normalizedRelativePath + "' (" + textParts.size() + " chunks)");
 
