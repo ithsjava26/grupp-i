@@ -1,21 +1,36 @@
 package datascout.search;
 
-
-import datascout.document.DocumentRepository;
+import datascout.document.ChunkRepository;
 import datascout.model.SearchResult;
 
 import java.util.List;
+import org.bson.Document;
 
 public class FullTextSearch {
 
-    private final DocumentRepository repository;
+    private final ChunkRepository chunkRepository;
 
-    public FullTextSearch(DocumentRepository repository) {
-        this.repository = repository;
+    public FullTextSearch(ChunkRepository chunkRepository) {
+        this.chunkRepository = chunkRepository;
     }
 
-    public List<SearchResult> search(String query) {
+    public List<SearchResult> search(String query, int limit) {
+        validateQuery(query);
+        validateLimit(limit);
+
+        List<Document> matches = chunkRepository.searchByText(query, limit);
+
 
         return List.of();
+    }
+
+    private void validateQuery(String query) {
+        if (query == null || query.isBlank())
+            throw new IllegalArgumentException("Sökfrågan får inte vara tom.");
+    }
+
+    private void validateLimit(int limit) {
+        if (limit <= 0)
+            throw new IllegalArgumentException("Limit måste vara större än 0.");
     }
 }
