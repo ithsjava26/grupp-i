@@ -1,9 +1,14 @@
 package datascout.search;
 
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.net.URI;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -41,9 +46,54 @@ public class EmbeddingService {
 
         Map<String, Object> requestData = Map.of("model", MODEL, "input", texts, "dimensions", DIMENSIONS);
 
+        String requestBody = objectMapper.writeValueAsString(requestData);
 
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(API_URL))
+                .header("Authorization", "Bearer " + apiKey)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(requestBody))
+                .build();
 
-        return List.of();
+        HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            throw new IOException(
+                    "OpenRouter returnerade statuskod: "
+                            + response.statusCode()
+            );
+        }
+
+        JsonNode responseData =
+                objectMapper.readTree(response.body()).path("data");
+
+        if (!responseData.isArray()
+                || responseData.size() != texts.size()) {
+            throw new IOException(
+                    "Ogiltigt svar från OpenRouter."
+            );
+        }
+
+        List<List<Double>> embeddings = new ArrayList<>();
+
+        for (JsonNode item : responseData) {
+            JsonNode vector = item.path("embedding");
+
+            if (!vector.isArray() || vector.size() != DIMENSIONS) {
+                throw new IOException(
+                        "Ogiltig embedding från OpenRouter."
+                );
+            }
+
+            List<Double> embedding = new ArrayList<>();
+
+            for (JsonNode value : vector) {
+                embedding.add(value.asDouble());
+            }
+
+            embeddings.add(List.copyOf(embedding));
+        }
+
+        return List.copyOf(embeddings);
     }
-
 }
