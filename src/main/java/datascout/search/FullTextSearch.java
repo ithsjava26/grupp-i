@@ -20,8 +20,21 @@ public class FullTextSearch {
 
         List<Document> matches = chunkRepository.searchByText(query, limit);
 
+        List<SearchResult> results = matches.stream()
+                .map(this::mapToSearchResult)
+                .toList();
 
-        return List.of();
+        return results;
+    }
+
+    private SearchResult mapToSearchResult(Document document) {
+        SearchResult result = new SearchResult(document.getObjectId("documentId"),
+                                               document.getString("fileName"),
+                                        null, //TODO!
+                                               document.getString("text"),
+                                               document.getDouble("score"),
+                                               document.getInteger("chunkIndex"));
+        return result;
     }
 
     private void validateQuery(String query) {
