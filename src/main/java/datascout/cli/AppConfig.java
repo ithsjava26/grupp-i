@@ -1,0 +1,17 @@
+package datascout.cli;
+
+/*
+ * Samlar inställningar för programmet på ett ställe.
+ */
+public final class AppConfig {
+
+    public static final int CHUNK_SIZE = 1000;
+    public static final int CHUNK_OVERLAP = 100;
+    public static final String DATABASE_NAME = "Testdata";
+    public static final String DEFAULT_REDIS_HOST = "localhost";
+    public static final String DEFAULT_REDIS_PORT = "6379";
+
+    private AppConfig() {
+        // Klassen ska inte instansieras.
+    }
+}
