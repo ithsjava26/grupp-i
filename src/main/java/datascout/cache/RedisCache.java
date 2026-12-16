@@ -9,6 +9,9 @@ public class RedisCache {
 
     private static final String HISTORY_KEY = "history:searches";
     private static final int MAX_HISTORY = 10;
+    public static final String STATS_SEARCHES = "stats:searches";
+    public static final String STATS_CACHE_HITS = "stats:cache_hits";
+    public static final String STATS_CACHE_MISSES = "stats:cache_misses";
 
     private final RedisClient jedis;
 
