@@ -2,7 +2,10 @@ package datascout.document;
 
 import java.util.ArrayList;
 import java.util.List;
-
+/**
+ * TextChunker är ansvarig för att dela upp en text i mindre delar (chunks) med hjälp av en fast storlek och överlappning.
+ * Anropa genom att ange önskad chunkSize och overlap till instruktorn.
+ */
 public class TextChunker {
 
     private final int chunkSize;
@@ -44,7 +47,7 @@ public class TextChunker {
                 if (breakPoint > start + (chunkSize / 2)) {
                     end = breakPoint;
                 } else {
-                    // Fallback: om ingen punkt/radbrytning hittades i andra halvan, bryt vid mellanslag
+                    // om ingen punkt/radbrytning hittades i andra halvan, bryt vid mellanslag
                     int lastSpace = cleaned.lastIndexOf(' ', end);
                     if (lastSpace > start + (chunkSize / 2)) {
                         end = lastSpace;

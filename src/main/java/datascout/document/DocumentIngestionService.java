@@ -56,14 +56,14 @@ public class DocumentIngestionService {
         }
 
         try {
-            // 2. Läs filens text och hoppa över tomma filer
+            // 2. Läser filens text och hoppa över tomma filer
             String content = Files.readString(filePath, StandardCharsets.UTF_8);
             if (content.isBlank()) {
                 System.out.println("Hoppar över tom fil: " + fileName);
                 return;
             }
 
-            // 3. Räkna ut SHA-256 och skapa en enhetlig relativ sökväg (fungerar lika på Windows & Mac)
+            // 3. Räknar ut SHA-256 och skapa en enhetlig relativ sökväg (fungerar lika på Windows & Mac)
             String hash = calculateSha256(content);
             String normalizedRelativePath = filePath.normalize().toString().replace("\\", "/");
 
@@ -85,7 +85,7 @@ public class DocumentIngestionService {
 
 
 
-
+            //5. Använder textChunker för att dela upp texten i delar
             chunkRepository.deleteByDocumentId(savedId);
             List<String> textParts = textChunker.chunkText(content);
             chunkRepository.saveChunks(savedId, fileName, textParts);
