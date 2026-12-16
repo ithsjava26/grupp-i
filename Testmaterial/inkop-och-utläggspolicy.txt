@@ -1,0 +1,23 @@
+Riktlinjer för inköp, leverantörsavtal, reseersättning och utlägg
+
+1. Syfte och grundläggande principer
+Denna policy reglerar hur inköp av varor och tjänster, tecknande av leverantörsavtal samt redovisning av personliga utlägg och tjänsteresor ska hanteras inom företaget. Alla inköp ska präglas av kostnadsmedvetenhet, affärsmässighet och spårbarhet. Ingen medarbetare får beställa varor eller teckna avtal för företagets räkning utan att först ha säkerställt att inköpet ryms inom avdelningens fastställda budget och har godkänts av behörig beslutsfattare enligt gällande attestordning.
+
+2. Beloppsgränser och attestordning vid inköp
+För att säkerställa god intern kontroll gäller följande beloppsgränser exklusive mervärdesskatt vid alla inköp av hårdvara, programvarulicenser, konsulttjänster och kontorsmaterial:
+- Inköp upp till 5 000 kronor: Får godkännas av närmaste teamledare eller projektledare, förutsatt att inköpet avser ordinarie drift och använder en redan upphandlad ramavtalsleverantör.
+- Inköp mellan 5 001 och 25 000 kronor: Kräver skriftligt godkännande från avdelningschef innan beställning läggs. Minst två alternativa leverantörer ska jämföras avseende pris och villkor om ramavtal saknas.
+- Inköp mellan 25 001 och 100 000 kronor: Kräver godkännande från ekonomichef i samråd med berörd avdelningschef. En skriftlig offertjämförelse från minst tre leverantörer ska bifogas inköpsärendet.
+- Inköp över 100 000 kronor: Kräver formellt beslut av verkställande direktör samt en dokumenterad upphandlingsprocess med avtalsgranskning av juridisk rådgivare.
+
+Uppdelning av ett större inköp i flera mindre delbeställningar i syfte att kringgå ovanstående beloppsgränser är strikt förbjudet och betraktas som ett allvarligt avsteg från företagets ekonomiska riktlinjer.
+
+3. Tjänsteresor, boende och representation
+All bokning av flyg, tåg och hotell i samband med tjänsteresor ska göras via företagets upphandlade resebyråportal minst tio arbetsdagar före avresa för att erhålla avtalspriser. Vid resor inom Sverige på sträckor under 50 mil ska tåg i andra klass väljas som förstahandsalternativ framför flyg av både kostnads- och klimatskäl. Hotellstandard ska motsvara god mellanklass med en riktkostnad på högst 1 800 kronor per natt inklusive frukost i storstadsregioner.
+
+Extern representation, såsom affärsluncher eller middagar med kunder och samarbetspartners, ska präglas av återhållsamhet och ha ett tydligt affärsmässigt syfte. Vid redovisning av representationskvitton måste alltid samtliga deltagares fullständiga namn, företagstillhörighet samt syftet med mötet anges på underlaget för att avdrag ska kunna hanteras korrekt i bokföringen.
+
+4. Redovisning av utlägg och friskvårdsbidrag
+I undantagsfall, då en medarbetare tvingas lägga ut egna pengar för ett mindre brådskande inköp, ska ersättning begäras i utläggssystemet senast den femtonde i månaden efter att utlägget gjordes. Digitalt fotografi eller originalkvitto där momsbelopp och inköpsdatum framgår tydligt måste bifogas. Kontokortsslippar utan specifikation godkänns inte som bokföringsunderlag. Godkända utlägg betalas ut i samband med nästkommande ordinarie löneutbetalning.
+
+Samtliga tillsvidareanställda medarbetare erbjuds ett årligt friskvårdsbidrag på 3 500 kronor inklusive moms för godkända motions- och friskvårdsaktiviteter enligt Skatteverkets regler. Kvitton för innevarande kalenderår måste registreras i personalsystemet senast den 30 november för att hinna utbetalas på decemberlönen; outnyttjat bidrag kan inte sparas eller överföras till nästkommande år.
