@@ -1,5 +1,6 @@
 package datascout.cli;
 import datascout.document.DocumentRepository;
+import com.mongodb.MongoException;
 
 /*
  * Kommandoloopen för CLI:t. Läser kommandon från terminalen och skriver ut
@@ -44,6 +45,8 @@ public class CommandLoop {
                 IO.println("history: inte implementerat än.");
             } else if (line.equals("stats")) {
                 IO.println("stats: inte implementerat än.");
+            } else if (line.equals("count")) {
+                printCount();
             } else if (!line.isEmpty()) {
                 IO.println("Okänt kommando: " + line + ". Skriv 'help'.");
             }
@@ -52,12 +55,22 @@ public class CommandLoop {
 
     private void printHelp() {
         IO.println("Kommandon:");
-        IO.println("  help      visa hjälp");
-        IO.println("  import    importera .txt/.md-filer");
-        IO.println("  search    fulltextsökning");
-        IO.println("  vsearch   vektorsökning");
-        IO.println("  history   visa sökhistorik");
-        IO.println("  stats     visa statistik");
-        IO.println("  exit      avsluta");
+        IO.println("  help:      visa hjälp");
+        IO.println("  import:    importera .txt/.md-filer");
+        IO.println("  search:    fulltextsökning");
+        IO.println("  vsearch:   vektorsökning");
+        IO.println("  history:   visa sökhistorik");
+        IO.println("  stats:     visa statistik");
+        IO.println("  count:     visa antal dokument");
+        IO.println("  exit:      avsluta");
+    }
+
+    private void printCount() {
+        try {
+            long count = documentRepository.countDocuments();
+            IO.println("Antal dokument i databasen: " + count);
+        } catch (MongoException e) {
+            IO.println("Kunde inte hämta antal dokument: " + e.getMessage());
+        }
     }
 }
