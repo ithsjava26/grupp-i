@@ -1,4 +1,5 @@
 package datascout.cli;
+import datascout.document.DocumentRepository;
 
 /*
  * Kommandoloopen för CLI:t. Läser kommandon från terminalen och skriver ut
@@ -7,6 +8,12 @@ package datascout.cli;
  */
 
 public class CommandLoop {
+
+    private final DocumentRepository documentRepository;
+
+    public CommandLoop(DocumentRepository documentRepository) {
+        this.documentRepository = documentRepository;
+    }
 
     // Läser och kör kommandon tills användaren skriver {@code exit}.
 
