@@ -1,0 +1,26 @@
+Handbok för kundsupport, serviceavtal (SLA) och ärendehantering
+
+Avsnitt 1: Övergripande mål och bemötande i kunddialogen
+Vår supportorganisation är företagets viktigaste kontaktyta mot våra befintliga kunder. Varje inkommande ärende ska bemötas med professionalism, empati och lösningsfokus. När en kund kontaktar oss med ett tekniskt problem eller en fråga kring fakturering är vårt främsta mål att ge ett korrekt och begripligt svar redan vid första kontakten, utan att skicka kunden vidare mellan olika avdelningar i onödan. Alla svar ska skrivas på ett vårdat och tydligt språk fritt från internt tekniskt fikonspråk som kunden inte förväntas känna till.
+
+När ett ärende registreras i ärendehanteringssystemet ska handläggaren alltid bekräfta mottagandet, sammanfatta sin förståelse av problemet samt ange en realistisk uppskattning av när kunden kan förvänta sig nästa återkoppling. Om ett ärende kräver djupare utredning av utvecklingsavdelningen ansvarar supportteknikern ändå för att hålla kunden löpande informerad minst en gång per arbetsdag tills ärendet är helt avslutat och verifierat av kunden.
+
+Avsnitt 2: Servicenivåer (SLA) och garanterade svarstider
+Beroende på vilket supportavtal kunden har tecknat gäller olika garanterade inställelsetider och målsättningar för åtgärd. Våra avtal delas in i tre huvudsakliga nivåer: Bas, Företag och Enterprise. Samtliga tider nedan avser helgfria vardagar mellan klockan 08:00 och 17:00 för Bas och Företag, medan Enterprise-kunder har tillgång till dygnet-runt-beredskap årets alla dagar.
+
+För kunder med avtalsnivå Bas gäller en maximal första svarstid på 24 timmar för samtliga ärenden, och felsökning påbörjas i turordning efter registreringstidpunkt. För avtalsnivå Företag garanteras svar inom 4 timmar för normala ärenden och inom 1 timme vid kritiska driftstopp som påverkar hela kundens verksamhet. För Enterprise-kunder gäller en garanterad svarstid på 15 minuter vid kritiska driftstopp och 2 timmar vid övriga tekniska frågor. Om en garanterad svarstid överskrids ska detta automatiskt flaggas i systemet och rapporteras till supportchefen i samband med den månatliga kvalitetsuppföljningen.
+
+Avsnitt 3: Eskaleringsrutiner till andralinjesupport och utvecklingsteam
+Förstalinjesupporten ansvarar för grundläggande felsökning, kontohantering, behörighetsjusteringar samt guidning i standardfunktioner. Innan ett ärende får eskaleras vidare till andralinjesupporten måste handläggaren ha samlat in obligatorisk felsökningsinformation: kundens organisationsnummer, berörd användares e-postadress, exakt tidpunkt då felet inträffade, steg-för-steg-beskrivning för att återskapa problemet samt eventuella felkoder eller skärmdumpar från användarens gränssnitt.
+
+Om andralinjesupporten konstaterar att felet beror på en bugg i applikationens källkod eller en prestandabegränsning i databasen skapas en länkad felrapport i utvecklingsteamets ärendesystem. Ärendet prioriteras då utifrån hur många kunder som drabbas och om det finns en tillfällig kringgående lösning. Kritiska fel som blockerar fakturering, inloggning eller datainläsning hanteras som snabbspår och kan driftsättas utanför ordinarie releaseschema efter godkännande av teknisk chef.
+
+Avsnitt 4: Kompensation och prisavdrag vid avtalsbrott
+Om ett kritiskt driftstopp varar längre än vad som medges i kundens gällande serviceavtal har kunden rätt till prisavdrag på nästkommande månadsfaktura. Vid en tillgänglighet under 99,5 procent under en enskild kalendermånad utgår ett avdrag motsvarande 10 procent av månadsavgiften. Om tillgängligheten understiger 98,0 procent höjs kompensationen till 25 procent av månadsavgiften, och vid under 95,0 procent utgår 50 procent i avdrag.
+
+Begäran om kompensation ska hanteras skyndsamt av kundansvarig säljare i samråd med supportchefen. Kompensationen krediteras alltid som ett avdrag på kommande faktura och betalas inte ut i kontanter. Planerade underhållsfönster som har aviserats minst fem arbetsdagar i förväg och som genomförs nattetid mellan klockan 00:00 och 05:00 räknas inte som oplanerad driftstörning och ligger därför inte till grund för prisavdrag.
+
+Avsnitt 5: Kvalitetssäkring, kundnöjdhet och kunskapsbank
+När ett supportärende markeras som löst skickas automatiskt en kort enkät till kunden med tre frågor kring bemötande, snabbhet och lösningens kvalitet. Målet är att uppnå en genomsnittlig kundnöjdhet på minst 4,6 av 5,0 över rullande tre månader. Alla ärenden som får ett betyg lägre än 3,0 följs upp personligen av supportchefen inom två arbetsdagar genom ett telefonsamtal till kunden för att förstå vad som brast och hur vi kan förbättra våra rutiner.
+
+Varje gång en supporttekniker löser ett nytt eller ovanligt tekniskt problem som inte redan finns dokumenterat ska en ny artikel skapas i den interna kunskapsbanken innan arbetsdagen är slut. Artikeln ska innehålla en tydlig beskrivning av symptomen, den bakomliggande orsaken samt en punktlista med åtgärder som löser problemet. På så sätt byggs vår gemensamma kunskapsbas ständigt ut och gör det enklare både för kollegor och för våra automatiserade sökverktyg att snabbt hitta rätt svar i framtiden.
