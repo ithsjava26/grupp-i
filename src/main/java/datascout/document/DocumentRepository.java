@@ -26,17 +26,17 @@ public class DocumentRepository {
         return found != null;
     }
 
-    // Översätter StoredDocument -> org.bson.Document och sparar i MongoDB
     public ObjectId save(StoredDocument doc) {
-        ObjectId id = new ObjectId();
+        Document existing = collection.find(Filters.eq("filePath", doc.getFilePath())).first();
+        ObjectId id = (existing != null) ? existing.getObjectId("_id") : new ObjectId();
+
         Document bsonDoc = new Document("_id", id)
                 .append("fileName", doc.getFileName())
                 .append("filePath", doc.getFilePath())
-                .append("content", doc.getContent())
-                .append("contentHash", doc.getHash())
-                .append("updatedAt", doc.getTimestamp().toString());
+                .append("timestamp", doc.getTimestamp().toString())
+                .append("hash", doc.getHash())
+                .append("content", doc.getContent());
 
-        // Uppdaterar om filePath redan finns, annars skapas ett nytt dokument
         collection.replaceOne(
                 Filters.eq("filePath", doc.getFilePath()),
                 bsonDoc,
