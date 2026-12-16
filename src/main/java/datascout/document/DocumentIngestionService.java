@@ -16,11 +16,17 @@ import java.util.stream.Stream;
 
 
 public class DocumentIngestionService {
-    private final DocumentRepository repository;
+    private final DocumentRepository documentRepository;
+    private final ChunkRepository chunkRepository;
+    private final TextChunker textChunker;
     private static final List<String> ALLOWED_EXTENSIONS = List.of(".txt", ".md");
 
-    public DocumentIngestionService(DocumentRepository repository) {
-        this.repository = repository;
+    public DocumentIngestionService(DocumentRepository documentRepository,
+                                    ChunkRepository chunkRepository,
+                                    TextChunker textChunker) {
+        this.documentRepository = documentRepository;
+        this.chunkRepository = chunkRepository;
+        this.textChunker = textChunker;
     }
 
     public void ingestDirectory(String folderPath) {
@@ -61,7 +67,7 @@ public class DocumentIngestionService {
             String hash = calculateSha256(content);
             String normalizedRelativePath = filePath.normalize().toString().replace("\\", "/");
 
-            if (repository.existsWithHash(normalizedRelativePath, hash)) {
+            if (documentRepository.existsWithHash(normalizedRelativePath, hash)) {
                 System.out.println("Oförändrad (hoppar över): " + normalizedRelativePath);
                 return;
             }
@@ -75,8 +81,16 @@ public class DocumentIngestionService {
                     content
             );
 
-            ObjectId savedId = repository.save(storedDoc);
-            System.out.println("Sparade '" + normalizedRelativePath + "' med ID: " + savedId);
+            ObjectId savedId = documentRepository.save(storedDoc);
+
+
+
+
+            chunkRepository.deleteByDocumentId(savedId);
+            List<String> textParts = textChunker.chunkText(content);
+            chunkRepository.saveChunks(savedId, fileName, textParts);
+
+            System.out.println("Sparade '" + normalizedRelativePath + "' (" + textParts.size() + " chunks)");
 
         } catch (IOException e) {
             System.err.println("Kunde inte läsa " + fileName + ": " + e.getMessage());
