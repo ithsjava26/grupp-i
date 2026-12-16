@@ -1,0 +1,9 @@
+Hantering av hemligheter och extern API-kommunikation
+
+All kommunikation med externa AI-tjänster och molndatabaser ska ske krypterat via HTTPS/TLS. Inga inloggningsuppgifter, tokens eller anslutningssträngar får någonsin sparas i klarskrift i projektets källkod, konfigurationsfiler eller loggar.
+
+Miljövariabler och nyckelrotation
+Samtliga känsliga värden, såsom MONGODB_URI och API-nycklar för generering av embeddings, läses in via operativsystemets miljövariabler vid uppstart. Om en nyckel av misstag exponeras i en commit eller delas i en öppen chatt ska den omedelbart spärras och ersättas med en nygenererad nyckel i leverantörens kontrollpanel.
+
+Begränsning av anrop och felhantering
+Vid anrop mot externa embedding-modeller ska en rimlig timeout konfigureras så att applikationen inte hänger sig vid nätverksstörningar. Om kvoten för antal anrop per minut överskrids (HTTP 429) ska systemet vänta en kort stund innan ett nytt försök görs, samt logga händelsen utan att skriva ut auktoriseringshuvudet.

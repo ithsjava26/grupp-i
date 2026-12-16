@@ -16,11 +16,17 @@ import java.util.stream.Stream;
 
 
 public class DocumentIngestionService {
-    private final DocumentRepository repository;
+    private final DocumentRepository documentRepository;
+    private final ChunkRepository chunkRepository;
+    private final TextChunker textChunker;
     private static final List<String> ALLOWED_EXTENSIONS = List.of(".txt", ".md");
 
-    public DocumentIngestionService(DocumentRepository repository) {
-        this.repository = repository;
+    public DocumentIngestionService(DocumentRepository documentRepository,
+                                    ChunkRepository chunkRepository,
+                                    TextChunker textChunker) {
+        this.documentRepository = documentRepository;
+        this.chunkRepository = chunkRepository;
+        this.textChunker = textChunker;
     }
 
     public void ingestDirectory(String folderPath) {
@@ -50,18 +56,18 @@ public class DocumentIngestionService {
         }
 
         try {
-            // 2. Läs filens text och hoppa över tomma filer
+            // 2. Läser filens text och hoppa över tomma filer
             String content = Files.readString(filePath, StandardCharsets.UTF_8);
             if (content.isBlank()) {
                 System.out.println("Hoppar över tom fil: " + fileName);
                 return;
             }
 
-            // 3. Räkna ut SHA-256 och skapa en enhetlig relativ sökväg (fungerar lika på Windows & Mac)
+            // 3. Räknar ut SHA-256 och skapa en enhetlig relativ sökväg (fungerar lika på Windows & Mac)
             String hash = calculateSha256(content);
             String normalizedRelativePath = filePath.normalize().toString().replace("\\", "/");
 
-            if (repository.existsWithHash(normalizedRelativePath, hash)) {
+            if (documentRepository.existsWithHash(normalizedRelativePath, hash)) {
                 System.out.println("Oförändrad (hoppar över): " + normalizedRelativePath);
                 return;
             }
@@ -75,8 +81,17 @@ public class DocumentIngestionService {
                     content
             );
 
-            ObjectId savedId = repository.save(storedDoc);
-            System.out.println("Sparade '" + normalizedRelativePath + "' med ID: " + savedId);
+            ObjectId savedId = documentRepository.save(storedDoc);
+
+
+
+            //5. Använder textChunker för att dela upp texten i delar
+            chunkRepository.deleteByDocumentId(savedId);
+            List<String> textParts = textChunker.chunkText(content);
+            chunkRepository.saveChunks(savedId, fileName, textParts);
+            //TODO generera och lägga till embeddings!
+
+            System.out.println("Sparade '" + normalizedRelativePath + "' (" + textParts.size() + " chunks)");
 
         } catch (IOException e) {
             System.err.println("Kunde inte läsa " + fileName + ": " + e.getMessage());

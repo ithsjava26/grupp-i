@@ -1,0 +1,7 @@
+Rutiner för ledighet, semesteransökan och sjukfrånvaro
+
+Planerad ledighet och sommarsemester
+Ansökan om sommarsemester ska lämnas in i personalsystemet senast den 31 mars varje år för att teamets bemanning ska kunna planeras i god tid. Kortare ledigheter under resten av året bör ansökas om minst två veckor i förväg och godkännas av närmaste chef.
+
+Sjukanmälan och vård av barn (VAB)
+Vid sjukdom eller vård av sjukt barn ska anmälan göras före klockan 08:30 samma morgon. Meddela både närmaste chef och ditt projektteam via chatten så att pågående uppgifter och kodgranskningar kan omfördelas under dagen. Glöm inte att även registrera frånvaron i tidrapporteringssystemet när du är tillbaka i arbete.
