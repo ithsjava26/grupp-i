@@ -59,4 +59,28 @@ public class SearchResult {
         if (chunkIndex != null && chunkIndex < 0)
             throw new IllegalArgumentException("Chunk index får inte vara negativt.");
     }
+
+    public ObjectId getDocumentId() {
+        return documentId;
+    }
+
+    public String getFileName() {
+        return fileName;
+    }
+
+    public String getFilePath() {
+        return filePath;
+    }
+
+    public String getText() {
+        return text;
+    }
+
+    public double getScore() {
+        return score;
+    }
+
+    public Integer getChunkIndex() {
+        return chunkIndex;
+    }
 }
