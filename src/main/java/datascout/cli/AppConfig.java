@@ -13,6 +13,7 @@ public final class AppConfig {
     public static final String DATABASE_NAME = "Testdata";
     public static final String DEFAULT_REDIS_HOST = "localhost";
     public static final String DEFAULT_REDIS_PORT = "6379";
+    public static final int PREVIEW_LENGTH = 150;
 
     private AppConfig() {
         // Klassen ska inte instansieras.
