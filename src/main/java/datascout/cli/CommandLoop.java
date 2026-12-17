@@ -5,6 +5,7 @@ import datascout.cache.RedisCache;
 import com.mongodb.MongoException;
 import java.util.List;
 import java.util.function.Supplier;
+import datascout.cache.CachedSearch;
 
 import redis.clients.jedis.exceptions.JedisException;
 
@@ -19,6 +20,7 @@ public class CommandLoop {
 
     private final DocumentRepository documentRepository;
     private final RedisCache redisCache;
+    private final CachedSearch cachedSearch;
 
     // Ett recept för hur DocumentIngestionService skapas (se kommentaren i Main).
     // Det körs först när användaren skriver "import", eftersom tjänsten kräver en API-nyckel som kan saknas.
@@ -26,10 +28,13 @@ public class CommandLoop {
 
     public CommandLoop(DocumentRepository documentRepository,
                        RedisCache redisCache,
+                       CachedSearch cachedSearch,
                        Supplier<DocumentIngestionService> ingestionServiceFactory) {
         this.documentRepository = documentRepository;
         this.redisCache = redisCache;
+        this.cachedSearch = cachedSearch;
         this.ingestionServiceFactory = ingestionServiceFactory;
+
     }
 
     // Läser och kör kommandon tills användaren skriver {@code exit}.
@@ -55,8 +60,8 @@ public class CommandLoop {
                 break;
             } else if (line.equals("import") || line.startsWith("import ")) {
                 importDocuments(line);
-            } else if (line.equals("search")) {
-                IO.println("search: inte implementerat än.");
+            } else if (line.equals("search") || line.startsWith("search ")) {
+                searchDocuments(line);
             } else if (line.equals("vsearch")) {
                 IO.println("vsearch: inte implementerat än.");
             } else if (line.equals("history")) {
@@ -75,7 +80,7 @@ public class CommandLoop {
         IO.println("Kommandon:");
         IO.println("  help:               visa hjälp");
         IO.println("  import <mapp>:      importera .txt/.md-filer från en mapp");
-        IO.println("  search:             fulltextsökning");
+        IO.println("  search <fråga>:             fulltextsökning");
         IO.println("  vsearch:            vektorsökning");
         IO.println("  history:            visa sökhistorik");
         IO.println("  stats:              visa statistik");
@@ -112,6 +117,24 @@ public class CommandLoop {
             IO.println("Kunde inte starta importen: " + e.getMessage());
         } catch (MongoException e) {
             IO.println("Databasfel vid import: " + e.getMessage());
+        }
+    }
+
+    private void searchDocuments(String line) {
+        String query = line.substring("search".length()).trim();
+        if (query.isEmpty()) {
+            IO.println("Användning: search <fråga>");
+            return;
+        }
+
+        try {
+            IO.println(cachedSearch.search(query));
+        } catch (MongoException e) {
+            IO.println("Databasfel vid sökning: " + e.getMessage());
+        } catch (JedisException e) {
+            IO.println("Cachefel vid sökning: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            IO.println("Kunde inte söka: " + e.getMessage());
         }
     }
 
