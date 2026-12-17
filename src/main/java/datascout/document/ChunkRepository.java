@@ -6,6 +6,9 @@ import com.mongodb.client.model.Filters;
 import datascout.model.DocumentChunk;
 import org.bson.Document;
 import org.bson.types.ObjectId;
+import com.mongodb.client.model.Indexes;
+import com.mongodb.client.model.Projections;
+import com.mongodb.client.model.Sorts;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +18,7 @@ public class ChunkRepository {
 
     public ChunkRepository(MongoDatabase database) {
         this.collection = database.getCollection("chunks");
+        this.collection.createIndex(Indexes.text("text"));
     }
 
     public void deleteByDocumentId(ObjectId documentId) {
@@ -47,5 +51,26 @@ public class ChunkRepository {
 
     public long countChunks() {
         return collection.countDocuments();
+    }
+
+    public List<Document> searchByText(String query, int limit) {
+        validateQuery(query);
+        validateLimit(limit);
+
+        return collection.find(Filters.text(query))
+                .projection(Projections.metaTextScore("score"))
+                .sort(Sorts.metaTextScore("score"))
+                .limit(limit)
+                .into(new ArrayList<>());
+    }
+
+    private void validateQuery(String query) {
+        if (query == null || query.isBlank())
+            throw new IllegalArgumentException("Sökfrågan får inte vara tom.");
+    }
+
+    private void validateLimit(int limit) {
+        if (limit <= 0)
+            throw new IllegalArgumentException("Gränsen måste vara större än 0.");
     }
 }
