@@ -10,6 +10,8 @@ import datascout.cache.RedisCache;
 import datascout.document.TextChunker;
 import datascout.search.EmbeddingService;
 import redis.clients.jedis.RedisClient;
+import datascout.cache.CachedSearch;
+import datascout.search.FullTextSearch;
 
     public class Main {
         public static void  main() {
@@ -36,6 +38,13 @@ import redis.clients.jedis.RedisClient;
                 ChunkRepository chunkRepository = new ChunkRepository(database);
                 TextChunker textChunker = new TextChunker(AppConfig.CHUNK_SIZE, AppConfig.CHUNK_OVERLAP);
                 RedisCache redisCache = new RedisCache(redisClient);
+                FullTextSearch fullTextSearch = new FullTextSearch(chunkRepository);
+
+                CachedSearch cachedSearch = new CachedSearch(
+                        redisCache,
+                        AppConfig.SEARCH_CACHE_PREFIX,
+                        AppConfig.CACHE_TTL_SECONDS,
+                        query -> ResultFormatter.format(fullTextSearch.search(query, AppConfig.SEARCH_LIMIT)));
 
                 /*
                 DocumentIngestionService skapas inte här, utan först när användaren skriver "import".
@@ -46,7 +55,7 @@ import redis.clients.jedis.RedisClient;
                 kör först när den behövs.
                  */
 
-                new CommandLoop(documentRepository, redisCache,
+                new CommandLoop(documentRepository, redisCache, cachedSearch,
                         () -> new DocumentIngestionService(
                                 documentRepository, chunkRepository, textChunker, new EmbeddingService()))
                         .run();
