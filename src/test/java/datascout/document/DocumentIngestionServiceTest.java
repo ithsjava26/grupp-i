@@ -1,24 +1,29 @@
 package datascout.document;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.testcontainers.containers.MongoDBContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.junit.jupiter.api.Assertions.*;
-// @Testcontainers
+ @Testcontainers
 class DocumentIngestionServiceTest {
 
-        /* @Container
+        @Container
         private static final MongoDBContainer mongoDBContainer = new MongoDBContainer(
                 "mongo:latest");
 
         @BeforeAll
         static void setup() {
-            //Insert test data here
+          //  DocumentIngestionService documentIngestionService = new DocumentIngestionService();
         }
 
         @Test
-        void addingFolder(){
+        void IngestingFilesShouldNotThrowException(){
+
 
         }
-        */
+
 
 }
