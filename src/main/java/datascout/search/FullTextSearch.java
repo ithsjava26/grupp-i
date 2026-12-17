@@ -30,7 +30,6 @@ public class FullTextSearch {
     private SearchResult mapToSearchResult(Document document) {
         SearchResult result = new SearchResult(document.getObjectId("documentId"),
                                                document.getString("fileName"),
-                                        null, //TODO!
                                                document.getString("text"),
                                                document.getDouble("score"),
                                                document.getInteger("chunkIndex"));

@@ -6,25 +6,21 @@ public class SearchResult {
 
     private final ObjectId documentId;
     private final String fileName;
-    private final String filePath;
     private final String text;
     private final double score;
     private final Integer chunkIndex;
 
-    public SearchResult(ObjectId documentId, String fileName,
-                        String filePath, String text,
+    public SearchResult(ObjectId documentId, String fileName, String text,
                         double score, Integer chunkIndex) {
 
         validateDocumentId(documentId);
         validateFileName(fileName);
-        validateFilePath(filePath);
         validateText(text);
         validateScore(score);
         validateChunkIndex(chunkIndex);
 
         this.documentId = documentId;
         this.fileName = fileName;
-        this.filePath = filePath;
         this.text = text;
         this.score = score;
         this.chunkIndex = chunkIndex;
@@ -66,10 +62,6 @@ public class SearchResult {
 
     public String getFileName() {
         return fileName;
-    }
-
-    public String getFilePath() {
-        return filePath;
     }
 
     public String getText() {
