@@ -5,6 +5,9 @@ package datascout.cli;
  */
 public final class AppConfig {
 
+    public static final long CACHE_TTL_SECONDS = 3600;
+    public static final int SEARCH_LIMIT = 5;
+    public static final String SEARCH_CACHE_PREFIX = "search:";
     public static final int CHUNK_SIZE = 1000;
     public static final int CHUNK_OVERLAP = 100;
     public static final String DATABASE_NAME = "Testdata";
