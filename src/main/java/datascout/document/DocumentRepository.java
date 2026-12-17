@@ -20,7 +20,7 @@ public class DocumentRepository {
         Document found = collection.find(
                 Filters.and(
                         Filters.eq("filePath", filePath),
-                        Filters.eq("contentHash", contentHash)
+                        Filters.eq("hash", contentHash)
                 )
         ).first();
         return found != null;
