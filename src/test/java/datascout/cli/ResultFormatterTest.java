@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ResultFormatterTest {
 
     private SearchResult result(String fileName, String text, double score) {
-        return new SearchResult(new ObjectId(), fileName, "Testmaterial/" + fileName, text, score, 0);
+        return new SearchResult(new ObjectId(), fileName, text, score, 0);
     }
 
     @Test
