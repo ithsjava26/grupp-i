@@ -31,11 +31,21 @@ public class SemanticSearch {
         return results;
     }
 
-    private void validateQuery(String query) {
+    private SearchResult mapToSearchResult(Document document) {
+        return new SearchResult(document.getObjectId("documentId"),
+                document.getString("fileName"),
+                document.getString("text"),
+                document.getDouble("score"),
+                document.getInteger("chunkIndex"));
+    }
 
+    private void validateQuery(String query) {
+        if (query == null || query.isBlank())
+            throw new IllegalArgumentException("Sökfrågan får inte vara tom.");
     }
 
     private void validateLimit(int limit) {
-
+        if (limit <= 0)
+            throw new IllegalArgumentException("Limit måste vara större än 0.");
     }
 }
