@@ -12,6 +12,8 @@ import datascout.search.EmbeddingService;
 import redis.clients.jedis.RedisClient;
 import datascout.cache.CachedSearch;
 import datascout.search.FullTextSearch;
+import datascout.search.SemanticSearch;
+import java.util.function.Supplier;
 
     public class Main {
         public static void  main() {
@@ -47,6 +49,18 @@ import datascout.search.FullTextSearch;
                         AppConfig.CACHE_TTL_SECONDS,
                         query -> ResultFormatter.format(fullTextSearch.search(query, AppConfig.SEARCH_LIMIT)));
 
+                // Receptet för vsearch. Körs först när användaren skriver "vsearch", eftersom
+                // EmbeddingService kräver OPENROUTER_API_KEY och annars skulle krascha programmet vid start.
+                Supplier<CachedSearch> vectorSearchFactory = () -> new CachedSearch(
+                        redisCache,
+                        AppConfig.VSEARCH_CACHE_PREFIX,
+                        AppConfig.CACHE_TTL_SECONDS,
+                        new SemanticSearchAdapter(
+                                new SemanticSearch(chunkRepository, new EmbeddingService())::search,
+                                AppConfig.SEARCH_LIMIT));
+
+
+
                 /*
                 DocumentIngestionService skapas inte här, utan först när användaren skriver "import".
                 Varför: den behöver EmbeddingService, som kräver miljövariabeln OPENROUTER_API_KEY
@@ -56,7 +70,7 @@ import datascout.search.FullTextSearch;
                 kör först när den behövs.
                  */
 
-                new CommandLoop(documentRepository, redisCache, cachedSearch,
+                new CommandLoop(documentRepository, redisCache, cachedSearch, vectorSearchFactory,
                         () -> new DocumentIngestionService(
                                 documentRepository, chunkRepository, textChunker, new EmbeddingService()))
                         .run();

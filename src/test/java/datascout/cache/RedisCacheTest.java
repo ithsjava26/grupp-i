@@ -1,34 +1,34 @@
 package datascout.cache;
 
+import com.redis.testcontainers.RedisContainer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import redis.clients.jedis.DefaultJedisClientConfig;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.exceptions.JedisException;
-import java.util.List;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+@Testcontainers
 class RedisCacheTest {
 
-    // Testerna använder databas 15 så att den riktiga datan i databas 0 aldrig rörs.
-    private static final int TEST_DATABASE = 15;
+    @Container
+    private static final RedisContainer redis = new RedisContainer("redis:8.6.10");
 
     private static RedisClient redisClient;
     private RedisCache cache;
 
     @BeforeAll
     static void connectToRedis() {
-        redisClient = RedisClient.builder()
-                .hostAndPort("localhost", 6379)
-                .clientConfig(DefaultJedisClientConfig.builder().database(TEST_DATABASE).build())
-                .build();
+        redisClient = RedisClient.create(redis.getHost(), redis.getFirstMappedPort());
 
         boolean available;
         try {
@@ -37,7 +37,7 @@ class RedisCacheTest {
         } catch (JedisException e) {
             available = false;
         }
-        assumeTrue(available, "Redis körs inte, hoppar över RedisCache-testerna");
+        assumeTrue(available, "Kunde inte ansluta till Redis-containern, hoppar över RedisCache-testerna");
     }
 
     @AfterAll

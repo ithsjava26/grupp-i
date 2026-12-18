@@ -1,9 +1,12 @@
 package datascout.cache;
 
+import com.redis.testcontainers.RedisContainer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 import redis.clients.jedis.DefaultJedisClientConfig;
 import redis.clients.jedis.RedisClient;
 import redis.clients.jedis.exceptions.JedisException;
@@ -13,20 +16,24 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
+@Testcontainers
 
 class CachedSearchTest {
 
-    private static final int TEST_DATABASE = 15;
+    @Container
+    private static final RedisContainer redis = new RedisContainer(
+            "redis:8.6.10");
+
+
 
     private static RedisClient redisClient;
     private RedisCache cache;
 
     @BeforeAll
     static void connectToRedis() {
-        redisClient = RedisClient.builder()
-                .hostAndPort("localhost", 6379)
-                .clientConfig(DefaultJedisClientConfig.builder().database(TEST_DATABASE).build())
-                .build();
+        redisClient = RedisClient.create(redis.getHost(), redis.getFirstMappedPort());
+
+
 
         boolean available;
         try {
