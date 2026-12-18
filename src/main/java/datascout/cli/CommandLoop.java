@@ -6,6 +6,7 @@ import com.mongodb.MongoException;
 import java.util.List;
 import java.util.function.Supplier;
 import datascout.cache.CachedSearch;
+import java.io.UncheckedIOException;
 
 import redis.clients.jedis.exceptions.JedisException;
 
@@ -21,6 +22,8 @@ public class CommandLoop {
     private final DocumentRepository documentRepository;
     private final RedisCache redisCache;
     private final CachedSearch cachedSearch;
+    private final Supplier<CachedSearch> vectorSearchFactory;
+    private CachedSearch vectorSearch;
 
     // Ett recept för hur DocumentIngestionService skapas (se kommentaren i Main).
     // Det körs först när användaren skriver "import", eftersom tjänsten kräver en API-nyckel som kan saknas.
@@ -29,10 +32,12 @@ public class CommandLoop {
     public CommandLoop(DocumentRepository documentRepository,
                        RedisCache redisCache,
                        CachedSearch cachedSearch,
+                       Supplier<CachedSearch> vectorSearchFactory,
                        Supplier<DocumentIngestionService> ingestionServiceFactory) {
         this.documentRepository = documentRepository;
         this.redisCache = redisCache;
         this.cachedSearch = cachedSearch;
+        this.vectorSearchFactory = vectorSearchFactory;
         this.ingestionServiceFactory = ingestionServiceFactory;
 
     }
@@ -62,8 +67,8 @@ public class CommandLoop {
                 importDocuments(line);
             } else if (line.equals("search") || line.startsWith("search ")) {
                 searchDocuments(line);
-            } else if (line.equals("vsearch")) {
-                IO.println("vsearch: inte implementerat än.");
+            } else if (line.equals("vsearch") || line.startsWith("vsearch ")) {
+                vectorSearchDocuments(line);
             } else if (line.equals("history")) {
                 printHistory();
             } else if (line.equals("stats")) {
@@ -78,14 +83,14 @@ public class CommandLoop {
 
     private void printHelp() {
         IO.println("Kommandon:");
-        IO.println("  help:               visa hjälp");
-        IO.println("  import <mapp>:      importera .txt/.md-filer från en mapp");
-        IO.println("  search <fråga>:             fulltextsökning");
-        IO.println("  vsearch:            vektorsökning");
-        IO.println("  history:            visa sökhistorik");
-        IO.println("  stats:              visa statistik");
-        IO.println("  count:              visa antal dokument");
-        IO.println("  exit:               avsluta");
+        IO.println("  help:                visa hjälp");
+        IO.println("  import   <mapp>:      importera .txt/.md-filer från en mapp");
+        IO.println("  search  <fråga>:     fulltextsökning");
+        IO.println("  vsearch <fråga>:     vektorsökning");
+        IO.println("  history:             visa sökhistorik");
+        IO.println("  stats:               visa statistik");
+        IO.println("  count:               visa antal dokument");
+        IO.println("  exit:                avsluta");
     }
 
     private void printCount() {
@@ -129,6 +134,32 @@ public class CommandLoop {
 
         try {
             IO.println(cachedSearch.search(query));
+        } catch (MongoException e) {
+            IO.println("Databasfel vid sökning: " + e.getMessage());
+        } catch (JedisException e) {
+            IO.println("Cachefel vid sökning: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            IO.println("Kunde inte söka: " + e.getMessage());
+        }
+    }
+
+    private void vectorSearchDocuments(String line) {
+        String query = line.substring("vsearch".length()).trim();
+        if (query.isEmpty()) {
+            IO.println("Användning: vsearch <fråga>");
+            return;
+        }
+
+        try {
+            // Receptet körs bara första gången. Saknas OPENROUTER_API_KEY kastas IllegalStateException.
+            if (vectorSearch == null) {
+                vectorSearch = vectorSearchFactory.get();
+            }
+            IO.println(vectorSearch.search(query));
+        } catch (IllegalStateException e) {
+            IO.println("Kunde inte starta vektorsökningen: " + e.getMessage());
+        } catch (UncheckedIOException e) {
+            IO.println("Kunde inte nå embedding-tjänsten: " + e.getMessage());
         } catch (MongoException e) {
             IO.println("Databasfel vid sökning: " + e.getMessage());
         } catch (JedisException e) {
