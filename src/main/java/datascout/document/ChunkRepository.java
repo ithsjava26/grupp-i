@@ -11,6 +11,9 @@ import com.mongodb.client.model.Projections;
 import com.mongodb.client.model.Sorts;
 import com.mongodb.client.model.SearchIndexModel;
 import com.mongodb.client.model.SearchIndexType;
+import com.mongodb.client.model.Aggregates;
+import com.mongodb.client.model.Projections;
+import org.bson.conversions.Bson;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,6 +71,31 @@ public class ChunkRepository {
                 .into(new ArrayList<>());
     }
 
+    public List<Document> searchByVector(List<Double> embedding, int limit) {
+        validateEmbedding(embedding);
+        validateLimit(limit);
+
+        int numCandidates = Math.max(limit * 10, 100);
+
+        Document vectorSearchStage = new Document("$vectorSearch",
+                new Document("index", "vector_index")
+                        .append("path", "embedding")
+                        .append("queryVector", embedding)
+                        .append("numCandidates", numCandidates)
+                        .append("limit", limit));
+
+        Document projectionStage = new Document("$project",
+                new Document("documentId", 1)
+                        .append("fileName", 1)
+                        .append("text", 1)
+                        .append("chunkIndex", 1)
+                        .append("score", new Document("$meta", "vectorSearchScore")));
+
+        List<Bson> pipeline = List.of(vectorSearchStage, projectionStage);
+
+        return collection.aggregate(pipeline).into(new ArrayList<>());
+    }
+
     public void checkVectorIndexStatus() {
         List<Document> indexes = collection.listSearchIndexes().into(new ArrayList<>());
 
@@ -90,6 +118,18 @@ public class ChunkRepository {
     private void validateLimit(int limit) {
         if (limit <= 0)
             throw new IllegalArgumentException("Gränsen måste vara större än 0.");
+    }
+
+    private void validateEmbedding(List<Double> embedding) {
+        if (embedding == null || embedding.size() != 1536) {
+            throw new IllegalArgumentException("Embedding måste innehålla 1536 dimensioner.");
+        }
+
+        for (Double value : embedding) {
+            if (value == null || !Double.isFinite(value)) {
+                throw new IllegalArgumentException("Embedding innehåller ogiltiga värden.");
+            }
+        }
     }
 
     private void createVectorIndex() {
