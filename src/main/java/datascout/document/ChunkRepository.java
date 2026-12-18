@@ -9,6 +9,8 @@ import org.bson.types.ObjectId;
 import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.Projections;
 import com.mongodb.client.model.Sorts;
+import com.mongodb.client.model.SearchIndexModel;
+import com.mongodb.client.model.SearchIndexType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +21,8 @@ public class ChunkRepository {
     public ChunkRepository(MongoDatabase database) {
         this.collection = database.getCollection("chunks");
         this.collection.createIndex(Indexes.text("text"));
+
+        createVectorIndex();
     }
 
     public void deleteByDocumentId(ObjectId documentId) {
@@ -72,5 +76,28 @@ public class ChunkRepository {
     private void validateLimit(int limit) {
         if (limit <= 0)
             throw new IllegalArgumentException("Gränsen måste vara större än 0.");
+    }
+
+    private void createVectorIndex() {
+        String indexName = "vector_index";
+
+        List<Document> indexes = collection.listSearchIndexes().into(new ArrayList<>());
+
+        boolean indexExists = indexes.stream().anyMatch(index -> indexName.equals(index.getString("name")));
+
+        if (indexExists)
+            return;
+
+        Document indexDefinition = new Document("fields", List.of(
+                new Document("type", "vector")
+                        .append("path", "embedding")
+                        .append("numDimensions", 1536)
+                        .append("similarity", "cosine")));
+
+        SearchIndexModel indexModel = new SearchIndexModel(indexName, indexDefinition, SearchIndexType.vectorSearch());
+
+        collection.createSearchIndexes(List.of(indexModel));
+
+        IO.println("Vektorsök-index har skickats för skapande");
     }
 }
