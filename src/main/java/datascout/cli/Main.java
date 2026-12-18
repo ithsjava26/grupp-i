@@ -36,6 +36,7 @@ import datascout.search.FullTextSearch;
                 MongoDatabase database = mongoClient.getDatabase(AppConfig.DATABASE_NAME);
                 DocumentRepository documentRepository = new DocumentRepository(database);
                 ChunkRepository chunkRepository = new ChunkRepository(database);
+                chunkRepository.checkVectorIndexStatus();
                 TextChunker textChunker = new TextChunker(AppConfig.CHUNK_SIZE, AppConfig.CHUNK_OVERLAP);
                 RedisCache redisCache = new RedisCache(redisClient);
                 FullTextSearch fullTextSearch = new FullTextSearch(chunkRepository);

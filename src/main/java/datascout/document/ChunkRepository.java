@@ -68,6 +68,20 @@ public class ChunkRepository {
                 .into(new ArrayList<>());
     }
 
+    public void checkVectorIndexStatus() {
+        List<Document> indexes = collection.listSearchIndexes().into(new ArrayList<>());
+
+        for (Document index : indexes){
+            if ("vector_index" .equals(index.getString("name"))) {
+                String status = index.getString("status");
+                IO.println("Vektorsök-index status: " + status);
+                return;
+            }
+        }
+
+        IO.println("Vektorsök-indexet hittades inte.");
+    }
+
     private void validateQuery(String query) {
         if (query == null || query.isBlank())
             throw new IllegalArgumentException("Sökfrågan får inte vara tom.");
