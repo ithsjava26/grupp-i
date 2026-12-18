@@ -36,11 +36,6 @@ public class SearchResult {
             throw new IllegalArgumentException("Filnamn får inte vara tomt.");
     }
 
-    private void validateFilePath(String filePath) {
-        if (filePath == null || filePath.isBlank())
-            throw new IllegalArgumentException("Sökväg får inte vara tom.");
-    }
-
     private void validateText(String text) {
         if (text == null || text.isBlank())
             throw new IllegalArgumentException("Text får inte vara tom.");
