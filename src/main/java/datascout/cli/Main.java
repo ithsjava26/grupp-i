@@ -35,6 +35,7 @@ import java.util.function.Supplier;
             /* Mellan detta try/catch block kommer hela programmet köras!
             på detta sätt behöver vi bara koppla upp oss en gång till clustret.*/
 
+
                 MongoDatabase database = mongoClient.getDatabase(AppConfig.DATABASE_NAME);
                 DocumentRepository documentRepository = new DocumentRepository(database);
                 ChunkRepository chunkRepository = new ChunkRepository(database);
@@ -43,6 +44,7 @@ import java.util.function.Supplier;
                 RedisCache redisCache = new RedisCache(redisClient);
                 FullTextSearch fullTextSearch = new FullTextSearch(chunkRepository);
 
+                // Här sätter vi ihop search
                 CachedSearch cachedSearch = new CachedSearch(
                         redisCache,
                         AppConfig.SEARCH_CACHE_PREFIX,
@@ -69,6 +71,8 @@ import java.util.function.Supplier;
                 "() ->" är en Supplier: en beskrivning av hur tjänsten skapas, som CommandLoop
                 kör först när den behövs.
                  */
+
+                // Main gör alltså ingen funktion själv, här skapas allt och ger det vidare till CommandLoop
 
                 new CommandLoop(documentRepository, redisCache, cachedSearch, vectorSearchFactory,
                         () -> new DocumentIngestionService(
