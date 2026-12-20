@@ -84,7 +84,7 @@ public class CommandLoop {
     private void printHelp() {
         IO.println("Kommandon:");
         IO.println("  help:                visa hjälp");
-        IO.println("  import   <mapp>:      importera .txt/.md-filer från en mapp");
+        IO.println("  import   <mapp>:     importera .txt/.md-filer från en mapp");
         IO.println("  search  <fråga>:     fulltextsökning");
         IO.println("  vsearch <fråga>:     vektorsökning");
         IO.println("  history:             visa sökhistorik");
