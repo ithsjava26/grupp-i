@@ -37,7 +37,8 @@ public class TextChunker {
             int end = Math.min(start + chunkSize, length);
 
             if (end < length) {
-                int lastPeriod = cleaned.lastIndexOf('.', end);
+                // Sök från end - 1 så att en punkt precis utanför chunken inte räknas med
+                int lastPeriod = cleaned.lastIndexOf('.', end - 1);
                 int lastNewline = cleaned.lastIndexOf('\n', end);
 
                 // +1 efter punkten så att själva punkten följer med i chunken
