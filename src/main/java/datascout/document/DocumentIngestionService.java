@@ -51,6 +51,19 @@ public class DocumentIngestionService {
         }
     }
 
+    // Alex, tar emot en sökväg och väljer: saknas -> felmeddelande, mapp -> ingestDirectory, fil -> ingestFile
+
+    public void ingestPath(String path) {
+        Path rootPath = Paths.get(path);
+        if (!Files.exists(rootPath)) {
+            System.err.println("Sökvägen hittades inte: " + rootPath.toAbsolutePath());
+        } else if (Files.isDirectory(rootPath)) {
+            ingestDirectory(path);
+        } else {
+            ingestFile(rootPath);
+        }
+    }
+
     private void ingestFile(Path filePath) {
         String fileName = filePath.getFileName().toString();
 
@@ -58,6 +71,7 @@ public class DocumentIngestionService {
         boolean isSupported = ALLOWED_EXTENSIONS.stream()
                 .anyMatch(ext -> fileName.toLowerCase().endsWith(ext));
         if (!isSupported) {
+            System.err.println("Ej stödda filtyper, endast .txt och .md-filer stöds" + fileName);
             return;
         }
 

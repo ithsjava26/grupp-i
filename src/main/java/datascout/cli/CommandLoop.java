@@ -14,7 +14,7 @@ import redis.clients.jedis.exceptions.JedisException;
 /*
  * Kommandoloopen för CLI:t. Läser kommandon från terminalen och skriver ut
  * svar eller felmeddelanden. Arbetet görs i andra paket, CLI:t anropar dem.
- * Fungerar: help, exit, import <mapp>, history, stats och count.
+ * Fungerar: help, exit, import <mapp/fil>, history, stats och count.
  */
 
 public class CommandLoop {
@@ -84,7 +84,7 @@ public class CommandLoop {
     private void printHelp() {
         IO.println("Kommandon:");
         IO.println("  help:                visa hjälp");
-        IO.println("  import   <mapp>:     importera .txt/.md-filer från en mapp");
+        IO.println("  import  <mapp/fil>:  importera .txt/.md-filer från en fil eller mapp");
         IO.println("  search  <fråga>:     fulltextsökning");
         IO.println("  vsearch <fråga>:     vektorsökning");
         IO.println("  history:             visa sökhistorik");
@@ -102,13 +102,13 @@ public class CommandLoop {
         }
     }
 
-    // Kommandot "import <mapp>": läser alla .txt- och .md-filer i mappen och sparar dem i databasen.
+    // Kommandot "import <mapp/fil>": läser alla .txt- och .md-filer i mappen eller filen och sparar dem i databasen.
     // Själva jobbet görs av DocumentIngestionService. CLI:t tar bara emot mappnamnet och visar fel.
 
     private void importDocuments(String line) {
-        String folder = line.substring("import".length()).trim();
-        if (folder.isEmpty()) {
-            IO.println("Användning: import <mapp>");
+        String path = line.substring("import".length()).trim();
+        if (path.isEmpty()) {
+            IO.println("Användning: import <mapp/fil>");
             return;
         }
 
@@ -117,7 +117,7 @@ public class CommandLoop {
 
         try {
             DocumentIngestionService ingestionService = ingestionServiceFactory.get();
-            ingestionService.ingestDirectory(folder);
+            ingestionService.ingestPath(path);
         } catch (IllegalStateException e) {
             IO.println("Kunde inte starta importen: " + e.getMessage());
         } catch (MongoException e) {
