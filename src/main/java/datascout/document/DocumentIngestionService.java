@@ -10,7 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HexFormat;
@@ -36,7 +35,7 @@ public class DocumentIngestionService {
     }
 
     public void ingestDirectory(String folderPath) {
-        Path rootPath = Paths.get(folderPath);
+        Path rootPath = Path.of(folderPath).normalize();
 
         if (!Files.exists(rootPath) || !Files.isDirectory(rootPath)) {
             System.err.println("Mappen hittades inte: " + rootPath.toAbsolutePath());
@@ -45,7 +44,7 @@ public class DocumentIngestionService {
 
         try (Stream<Path> paths = Files.walk(rootPath)) {
             paths.filter(Files::isRegularFile)
-                    .forEach(this::ingestFile);
+                    .forEach(filePath -> ingestFile(rootPath, filePath));
         } catch (IOException e) {
             System.err.println("Fel vid läsning av mapp: " + e.getMessage());
         }
@@ -54,24 +53,29 @@ public class DocumentIngestionService {
     // Alex, tar emot en sökväg och väljer: saknas -> felmeddelande, mapp -> ingestDirectory, fil -> ingestFile
 
     public void ingestPath(String path) {
-        Path rootPath = Paths.get(path);
-        if (!Files.exists(rootPath)) {
-            System.err.println("Sökvägen hittades inte: " + rootPath.toAbsolutePath());
-        } else if (Files.isDirectory(rootPath)) {
+        Path rootPath = Path.of(path).normalize();
+        if (isDirectory(rootPath)) {
             ingestDirectory(path);
+        } else if (isFile(rootPath)) {
+            Path normalizedFile = rootPath.toAbsolutePath().normalize();
+            ingestFile(normalizedFile.getParent(), normalizedFile);
         } else {
-            ingestFile(rootPath);
+            System.err.println("Sökvägen hittades inte: " + rootPath.toAbsolutePath());
+            String homeFolder = System.getProperty("user.home");
+            Path homePath = Path.of(homeFolder);
+            System.err.println("Testa att börja med: " + homePath);
+
         }
     }
 
-    private void ingestFile(Path filePath) {
+    private void ingestFile(Path rootPath, Path filePath) {
         String fileName = filePath.getFileName().toString();
 
         // 1. Filtrera på .txt och .md
         boolean isSupported = ALLOWED_EXTENSIONS.stream()
                 .anyMatch(ext -> fileName.toLowerCase().endsWith(ext));
         if (!isSupported) {
-            System.err.println("Ej stödda filtyper, endast .txt och .md-filer stöds" + fileName);
+            System.err.println("Ej stödda filtyper, endast .txt och .md-filer stöds: " + fileName);
             return;
         }
 
@@ -84,8 +88,20 @@ public class DocumentIngestionService {
             }
 
             // 3. Räknar ut SHA-256 och skapa en enhetlig relativ sökväg (fungerar lika på Windows & Mac)
+
             String hash = calculateSha256(content);
-            String normalizedRelativePath = filePath.normalize().toString().replace("\\", "/");
+            Path normalizedFile = filePath.toAbsolutePath().normalize();
+            String normalizedRelativePath;
+
+            if (rootPath != null) {
+                Path normalizedRoot = rootPath.toAbsolutePath().normalize();
+                Path relative = normalizedRoot.relativize(normalizedFile);
+                Path rootName = normalizedRoot.getFileName();
+                String prefix = (rootName != null) ? rootName + "/" : "";
+                normalizedRelativePath = prefix + relative.toString().replace("\\", "/");
+            } else {
+                normalizedRelativePath = fileName;
+            }
 
             if (documentRepository.existsWithHash(normalizedRelativePath, hash)) {
                 System.out.println("Oförändrad (hoppar över): " + normalizedRelativePath);
@@ -139,5 +155,13 @@ public class DocumentIngestionService {
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException("SHA-256 saknas i Java", e);
         }
+    }
+
+    private boolean isDirectory(Path path) {
+        return Files.isDirectory(path);
+    }
+
+    private boolean isFile(Path path) {
+        return Files.isRegularFile(path);
     }
 }

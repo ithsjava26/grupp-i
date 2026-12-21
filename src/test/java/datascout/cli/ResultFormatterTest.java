@@ -5,6 +5,7 @@ import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -22,10 +23,23 @@ class ResultFormatterTest {
     }
 
     @Test
-    void formatsFileNameScoreAndText() {
-        String output = ResultFormatter.format(List.of(result("semester.txt", "Du har 25 dagar.", 1.5)));
+    void formatsNumberFileNameScoreIdAndText() {
+        ObjectId id = new ObjectId();
+        SearchResult hit = new SearchResult(id, "semester.txt", "Du har 25 dagar.", 1.5, 0);
 
-        assertEquals("semester.txt (score 1.50)\n  Du har 25 dagar.", output);
+        String output = ResultFormatter.format(List.of(hit));
+
+        assertEquals("1. semester.txt (score 1.50)  id: " + id.toHexString() + "\n  Du har 25 dagar.", output);
+    }
+
+    @Test
+    void numbersEachHit() {
+        String output = ResultFormatter.format(List.of(
+                result("a.txt", "första", 1.0),
+                result("b.txt", "andra", 0.5)));
+
+        assertTrue(output.contains("1. a.txt"));
+        assertTrue(output.contains("2. b.txt"));
     }
 
     @Test
@@ -43,5 +57,17 @@ class ResultFormatterTest {
         String output = ResultFormatter.format(List.of(result("a.txt", "rad ett\nrad två", 1.0)));
 
         assertTrue(output.contains("rad ett rad två"));
+    }
+
+    @Test
+    void findsDocumentIdByHitNumber() {
+        ObjectId first = new ObjectId();
+        ObjectId second = new ObjectId();
+        String output = "CACHE MISS\n" + ResultFormatter.format(List.of(
+                new SearchResult(first, "a.txt", "första", 1.0, 0),
+                new SearchResult(second, "b.txt", "andra", 0.5, 0)));
+
+        assertEquals(Optional.of(second.toHexString()), ResultFormatter.findDocumentId(output, 2));
+        assertEquals(Optional.empty(), ResultFormatter.findDocumentId(output, 3));
     }
 }
