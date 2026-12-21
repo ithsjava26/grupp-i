@@ -3,6 +3,8 @@ package datascout.model;
 import static org.junit.jupiter.api.Assertions.*;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
 import java.util.List;
 
 class DocumentChunkTest {
@@ -77,5 +79,26 @@ class DocumentChunkTest {
         assertThrows(IllegalArgumentException.class,
                 () -> new DocumentChunk(documentId, fileName,
                         chunkIndex, text, embedding));
+    }
+
+    @Test
+    void emptyEmbeddingThrowsException() {
+        embedding = List.of();
+
+        assertThrows(IllegalArgumentException.class, () ->
+                new DocumentChunk(documentId, fileName, chunkIndex, text, embedding)
+        );
+    }
+
+    @Test
+    void nullValueInEmbeddingThrowsException() {
+        List<Double> invalidEmbedding = new ArrayList<>();
+        invalidEmbedding.add(0.1);
+        invalidEmbedding.add(null);
+        invalidEmbedding.add(0.3);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                new DocumentChunk(documentId, fileName, chunkIndex, text, invalidEmbedding)
+        );
     }
 }
