@@ -130,12 +130,29 @@ class SearchIntegrationTest {
         chunkRepository.saveChunks(List.of(chunk));
 
         // Act
-        List<SearchResult> results = semanticSearch.search("stor planet", 10);
+        List<SearchResult> results = waitForSemanticResults("stor planet", 10);
 
         // Assert
         assertFalse(results.isEmpty());
         assertEquals("astronomi.txt", results.get(0).getFileName());
         assertTrue(results.get(0).getText().contains("Jupiter"));
+    }
+
+    private List<SearchResult> waitForSemanticResults(String query, int limit)
+            throws IOException, InterruptedException {
+
+        for (int attempt = 0; attempt < 30; attempt++) {
+            List<SearchResult> results = semanticSearch.search(query, limit);
+            IO.println("Försök: " + (attempt + 1));
+
+            if (!results.isEmpty()) {
+                return results;
+            }
+
+            Thread.sleep(500);
+        }
+
+        return List.of();
     }
 }
 
