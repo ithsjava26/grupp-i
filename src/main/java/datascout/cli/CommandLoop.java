@@ -3,6 +3,10 @@ import datascout.document.DocumentIngestionService;
 import datascout.document.DocumentRepository;
 import datascout.cache.RedisCache;
 import com.mongodb.MongoException;
+
+import java.awt.*;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -28,6 +32,7 @@ public class CommandLoop {
     private final CachedSearch cachedSearch;
     private final Supplier<CachedSearch> vectorSearchFactory;
     private CachedSearch vectorSearch;
+    private Path lastSavedFile;
 
     // Ett recept för hur DocumentIngestionService skapas (se kommentaren i Main).
     // Det körs först när användaren skriver "import", eftersom tjänsten kräver en API-nyckel som kan saknas.
@@ -185,6 +190,7 @@ public class CommandLoop {
 
         IO.println("Alternativ:");
         IO.println("  get <nummer>   spara hela dokumentet som fil på datorn");
+        IO.println("  open           öppna den senast sparade filen");
         IO.println("  Enter          gå tillbaka till kommandomenyn");
 
         while (true) {
@@ -193,10 +199,12 @@ public class CommandLoop {
                 return;
             }
             input = input.trim();
-            if (input.startsWith("get ")) {
+            if (input.equals("open")) {
+                openLastSavedFile();
+            } else if (input.startsWith("get ")) {
                 saveHit(searchOutput, input.substring("get".length()).trim());
             } else {
-                IO.println("Okänt kommando. Skriv 'get <nummer>' för att spara ett dokument, eller tryck Enter för att gå tillbaka till kommandomenyn.");
+                IO.println("Okänt kommando. Skriv 'get <nummer>' för att spara, 'open' för att öppna eller tryck Enter för att gå tillbaka till kommandomenyn.");
             }
         }
     }
@@ -222,11 +230,29 @@ public class CommandLoop {
                 IO.println("Dokumentet hittades inte i databasen.");
                 return;
             }
-            new SearchResultToFile(document.get()).saveResultLocally();
+            new SearchResultToFile(document.get()).saveResultLocally()
+                    .ifPresent(path -> lastSavedFile = path);
         } catch (MongoException e) {
             IO.println("Databasfel vid hämtning: " + e.getMessage());
         } catch (RuntimeException e) {
             IO.println("Kunde inte läsa dokumentet: " + e.getMessage());
+        }
+    }
+
+    private void openLastSavedFile() {
+        if (lastSavedFile == null) {
+            IO.println("Spara först ett dokument med get <nummer>.");
+            return;
+        }
+        if (!Desktop.isDesktopSupported()) {
+            IO.println("Det går inte att öppna filer automatiskt här. Filen finns här: " + lastSavedFile);
+            return;
+        }
+        try {
+            Desktop.getDesktop().open(lastSavedFile.toFile());
+            IO.println("Öppnar " + lastSavedFile);
+        } catch (IOException | RuntimeException e) {
+            IO.println("Kunde inte öppna filen: " + e.getMessage());
         }
     }
 
