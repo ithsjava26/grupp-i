@@ -8,10 +8,10 @@ public class SearchResult {
     private final String fileName;
     private final String text;
     private final double score;
-    private final Integer chunkIndex;
+    private final int chunkIndex;
 
     public SearchResult(ObjectId documentId, String fileName, String text,
-                        double score, Integer chunkIndex) {
+                        double score, int chunkIndex) {
 
         validateDocumentId(documentId);
         validateFileName(fileName);
@@ -46,8 +46,8 @@ public class SearchResult {
             throw new IllegalArgumentException("Score måste vara ett giltigt, positivt värde.");
     }
 
-    private void validateChunkIndex(Integer chunkIndex) {
-        if (chunkIndex != null && chunkIndex < 0)
+    private void validateChunkIndex(int chunkIndex) {
+        if (chunkIndex < 0)
             throw new IllegalArgumentException("Chunk index får inte vara negativt.");
     }
 
@@ -67,7 +67,7 @@ public class SearchResult {
         return score;
     }
 
-    public Integer getChunkIndex() {
+    public int getChunkIndex() {
         return chunkIndex;
     }
 }

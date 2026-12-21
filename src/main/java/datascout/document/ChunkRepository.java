@@ -110,6 +110,38 @@ public class ChunkRepository {
         IO.println("Vektorsök-indexet hittades inte.");
     }
 
+    public void waitForVectorIndex() {
+        int attempts = 0;
+        int maxAttempts = 30;
+
+        while (attempts < maxAttempts) {
+            List<Document> indexes = collection.listSearchIndexes()
+                    .into(new ArrayList<>());
+
+            for (Document index : indexes) {
+                if ("vector_index".equals(index.getString("name"))) {
+                    String status = index.getString("status");
+
+                    if ("READY".equals(status)) {
+                        IO.println("Vektorsök-indexet är redo.");
+                        return;
+                    }
+                }
+            }
+
+            attempts++;
+
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Väntan på vektorindex avbröts.", e);
+            }
+        }
+
+        throw new IllegalStateException("Vektorsök-indexet blev inte redo i tid.");
+    }
+
     private void validateQuery(String query) {
         if (query == null || query.isBlank())
             throw new IllegalArgumentException("Sökfrågan får inte vara tom.");

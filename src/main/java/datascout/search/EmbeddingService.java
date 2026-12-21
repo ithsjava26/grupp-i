@@ -23,12 +23,16 @@ public class EmbeddingService {
     private final String apiKey;
 
     public EmbeddingService() {
-        this.httpClient = HttpClient.newHttpClient();
-        this.objectMapper = new ObjectMapper();
-        this.apiKey = System.getenv("OPENROUTER_API_KEY");
+        this(System.getenv("OPENROUTER_API_KEY"));
+    }
 
+    protected EmbeddingService(String apiKey) {
         if (apiKey == null || apiKey.isBlank())
             throw new IllegalStateException("OPENROUTER_API_KEY saknas.");
+
+        this.httpClient = HttpClient.newHttpClient();
+        this.objectMapper = new ObjectMapper();
+        this.apiKey = apiKey;
     }
 
     public List<Double> createEmbedding(String text) throws IOException, InterruptedException {
