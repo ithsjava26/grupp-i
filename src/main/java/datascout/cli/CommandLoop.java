@@ -182,7 +182,11 @@ public class CommandLoop {
         if (!searchOutput.contains("id: ")) {
             return;
         }
-        IO.println("Skriv 'get <nummer>' för att spara hela dokumentet, eller tryck Enter för att gå tillbaka.");
+
+        IO.println("Alternativ:");
+        IO.println("  get <nummer>   spara hela dokumentet som fil på datorn");
+        IO.println("  Enter          gå tillbaka till kommandomenyn");
+
         while (true) {
             String input = IO.readln("get> ");
             if (input == null || input.isBlank()) {
@@ -192,7 +196,7 @@ public class CommandLoop {
             if (input.startsWith("get ")) {
                 saveHit(searchOutput, input.substring("get".length()).trim());
             } else {
-                IO.println("Okänt kommando. Skriv 'get <nummer>' eller tryck Enter.");
+                IO.println("Okänt kommando. Skriv 'get <nummer>' för att spara ett dokument, eller tryck Enter för att gå tillbaka till kommandomenyn.");
             }
         }
     }
