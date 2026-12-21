@@ -5,6 +5,7 @@ import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -56,5 +57,17 @@ class ResultFormatterTest {
         String output = ResultFormatter.format(List.of(result("a.txt", "rad ett\nrad två", 1.0)));
 
         assertTrue(output.contains("rad ett rad två"));
+    }
+
+    @Test
+    void findsDocumentIdByHitNumber() {
+        ObjectId first = new ObjectId();
+        ObjectId second = new ObjectId();
+        String output = "CACHE MISS\n" + ResultFormatter.format(List.of(
+                new SearchResult(first, "a.txt", "första", 1.0, 0),
+                new SearchResult(second, "b.txt", "andra", 0.5, 0)));
+
+        assertEquals(Optional.of(second.toHexString()), ResultFormatter.findDocumentId(output, 2));
+        assertEquals(Optional.empty(), ResultFormatter.findDocumentId(output, 3));
     }
 }
