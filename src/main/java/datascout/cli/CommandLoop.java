@@ -221,6 +221,8 @@ public class CommandLoop {
             new SearchResultToFile(document.get()).saveResultLocally();
         } catch (MongoException e) {
             IO.println("Databasfel vid hämtning: " + e.getMessage());
+        } catch (RuntimeException e) {
+            IO.println("Kunde inte läsa dokumentet: " + e.getMessage());
         }
     }
 
