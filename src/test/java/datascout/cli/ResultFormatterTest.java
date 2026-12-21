@@ -22,10 +22,23 @@ class ResultFormatterTest {
     }
 
     @Test
-    void formatsFileNameScoreAndText() {
-        String output = ResultFormatter.format(List.of(result("semester.txt", "Du har 25 dagar.", 1.5)));
+    void formatsNumberFileNameScoreIdAndText() {
+        ObjectId id = new ObjectId();
+        SearchResult hit = new SearchResult(id, "semester.txt", "Du har 25 dagar.", 1.5, 0);
 
-        assertEquals("semester.txt (score 1.50)\n  Du har 25 dagar.", output);
+        String output = ResultFormatter.format(List.of(hit));
+
+        assertEquals("1. semester.txt (score 1.50)  id: " + id.toHexString() + "\n  Du har 25 dagar.", output);
+    }
+
+    @Test
+    void numbersEachHit() {
+        String output = ResultFormatter.format(List.of(
+                result("a.txt", "första", 1.0),
+                result("b.txt", "andra", 0.5)));
+
+        assertTrue(output.contains("1. a.txt"));
+        assertTrue(output.contains("2. b.txt"));
     }
 
     @Test

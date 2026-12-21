@@ -19,10 +19,14 @@ public final class ResultFormatter {
             return "Inga träffar.";
         }
         StringBuilder output = new StringBuilder();
+        int number = 1;
         for (SearchResult result : results) {
-            output.append(result.getFileName())
-                    .append(" (score ").append(String.format(Locale.ROOT, "%.2f", result.getScore())).append(")\n")
+            output.append(number).append(". ")
+                    .append(result.getFileName())
+                    .append(" (score ").append(String.format(Locale.ROOT, "%.2f", result.getScore())).append(")")
+                    .append("  id: ").append(result.getDocumentId().toHexString()).append("\n")
                     .append("  ").append(preview(result.getText())).append("\n");
+            number++;
         }
         return output.toString().trim();
     }
