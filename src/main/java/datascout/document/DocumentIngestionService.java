@@ -36,7 +36,7 @@ public class DocumentIngestionService {
     }
 
     public void ingestDirectory(String folderPath) {
-        Path rootPath = Path.of(folderPath);
+        Path rootPath = Path.of(folderPath).normalize();
 
         if (!Files.exists(rootPath) || !Files.isDirectory(rootPath)) {
             System.err.println("Mappen hittades inte: " + rootPath.toAbsolutePath());
