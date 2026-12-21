@@ -8,6 +8,9 @@ import datascout.model.StoredDocument;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 
+import java.time.LocalDateTime;
+import java.util.Optional;
+
 public class DocumentRepository {
     private final MongoCollection<Document> collection;
 
@@ -43,6 +46,19 @@ public class DocumentRepository {
                 new ReplaceOptions().upsert(true)
         );
         return id;
+    }
+
+    public Optional<StoredDocument> findById(ObjectId id) {
+        Document found = collection.find(Filters.eq("_id", id)).first();
+        if (found == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new StoredDocument(
+                found.getString("fileName"),
+                found.getString("filePath"),
+                LocalDateTime.parse(found.getString("timestamp")),
+                found.getString("hash"),
+                found.getString("content")));
     }
 
     public long countDocuments() {

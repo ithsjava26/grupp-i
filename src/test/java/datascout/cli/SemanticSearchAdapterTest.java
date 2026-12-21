@@ -15,10 +15,12 @@ class SemanticSearchAdapterTest {
 
     @Test
     void formatsResultsFromSearch() {
-        SearchResult result = new SearchResult(new ObjectId(), "semester.txt", "Du har 25 dagar.", 1.5, 0);
+        ObjectId id = new ObjectId();
+        SearchResult result = new SearchResult(id, "semester.txt", "Du har 25 dagar.", 1.5, 0);
         SemanticSearchAdapter adapter = new SemanticSearchAdapter((query, limit) -> List.of(result), 5);
 
-        assertEquals("semester.txt (score 1.50)\n  Du har 25 dagar.", adapter.apply("semester"));
+        assertEquals("1. semester.txt (score 1.50)  id: " + id.toHexString() + "\n  Du har 25 dagar.",
+                adapter.apply("semester"));
     }
 
     @Test

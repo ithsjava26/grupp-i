@@ -18,12 +18,13 @@ public class DocumentChunk {
         validateFileName(fileName);
         validateChunkIndex(chunkIndex);
         validateText(text);
+        validateEmbedding(embedding);
 
         this.documentId = documentId;
         this.fileName = fileName;
         this.chunkIndex = chunkIndex;
         this.text = text;
-        this.embedding = embedding;
+        this.embedding = List.copyOf(embedding);
     }
 
     private void validateDocumentId(ObjectId documentId) {
@@ -47,6 +48,16 @@ public class DocumentChunk {
     private void validateText(String text) {
         if (text == null || text.isBlank()) {
             throw new IllegalArgumentException("Delens text får inte vara tom.");
+        }
+    }
+
+    private void validateEmbedding(List<Double> embedding) {
+        if (embedding == null || embedding.isEmpty())
+            throw new IllegalArgumentException("Embedding får inte vara null eller saknas.");
+
+        for (Double value : embedding) {
+            if (value == null || !Double.isFinite(value))
+                throw new IllegalArgumentException("Embedding innehåller ett ogiltigt värde");
         }
     }
 

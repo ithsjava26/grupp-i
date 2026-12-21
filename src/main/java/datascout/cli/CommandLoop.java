@@ -4,10 +4,14 @@ import datascout.document.DocumentRepository;
 import datascout.cache.RedisCache;
 import com.mongodb.MongoException;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 import datascout.cache.CachedSearch;
 import java.io.UncheckedIOException;
 
+import datascout.document.SearchResultToFile;
+import datascout.model.StoredDocument;
+import org.bson.types.ObjectId;
 import redis.clients.jedis.exceptions.JedisException;
 
 
@@ -133,7 +137,9 @@ public class CommandLoop {
         }
 
         try {
-            IO.println(cachedSearch.search(query));
+            String output = cachedSearch.search(query);
+            IO.println(output);
+            resultMenu(output);
         } catch (MongoException e) {
             IO.println("Databasfel vid sökning: " + e.getMessage());
         } catch (JedisException e) {
@@ -155,7 +161,9 @@ public class CommandLoop {
             if (vectorSearch == null) {
                 vectorSearch = vectorSearchFactory.get();
             }
-            IO.println(vectorSearch.search(query));
+            String output = vectorSearch.search(query);
+            IO.println(output);
+            resultMenu(output);
         } catch (IllegalStateException e) {
             IO.println("Kunde inte starta vektorsökningen: " + e.getMessage());
         } catch (UncheckedIOException e) {
@@ -166,6 +174,55 @@ public class CommandLoop {
             IO.println("Cachefel vid sökning: " + e.getMessage());
         } catch (IllegalArgumentException e) {
             IO.println("Kunde inte söka: " + e.getMessage());
+        }
+    }
+
+    // Undermeny efter search/vsearch: get <nummer> sparar hela dokumentet som fil.
+    private void resultMenu(String searchOutput) {
+        if (!searchOutput.contains("id: ")) {
+            return;
+        }
+        IO.println("Skriv 'get <nummer>' för att spara hela dokumentet, eller tryck Enter för att gå tillbaka.");
+        while (true) {
+            String input = IO.readln("get> ");
+            if (input == null || input.isBlank()) {
+                return;
+            }
+            input = input.trim();
+            if (input.startsWith("get ")) {
+                saveHit(searchOutput, input.substring("get".length()).trim());
+            } else {
+                IO.println("Okänt kommando. Skriv 'get <nummer>' eller tryck Enter.");
+            }
+        }
+    }
+
+    private void saveHit(String searchOutput, String numberText) {
+        int number;
+        try {
+            number = Integer.parseInt(numberText);
+        } catch (NumberFormatException e) {
+            IO.println("Användning: get <nummer>, till exempel get 1");
+            return;
+        }
+
+        Optional<String> id = ResultFormatter.findDocumentId(searchOutput, number);
+        if (id.isEmpty()) {
+            IO.println("Ingen träff med nummer " + number + ".");
+            return;
+        }
+
+        try {
+            Optional<StoredDocument> document = documentRepository.findById(new ObjectId(id.get()));
+            if (document.isEmpty()) {
+                IO.println("Dokumentet hittades inte i databasen.");
+                return;
+            }
+            new SearchResultToFile(document.get()).saveResultLocally();
+        } catch (MongoException e) {
+            IO.println("Databasfel vid hämtning: " + e.getMessage());
+        } catch (RuntimeException e) {
+            IO.println("Kunde inte läsa dokumentet: " + e.getMessage());
         }
     }
 
