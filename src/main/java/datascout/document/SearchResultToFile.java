@@ -26,10 +26,10 @@ public class SearchResultToFile {
         try {
             // TODO fixa bättre loggning
             Files.createDirectories(savePath);
-            Files.createFile(filePath);
             Files.writeString(filePath, SearchResult.getContent());
+            IO.println("Sparade dokumentet: " + filePath);
         } catch (Exception e) {
-            IO.println("Fel vid nedladdning av fil till datorn" + e.getMessage());
+            IO.println("Fel vid nedladdning av fil till datorn: " + e.getMessage());
         }
     }
 
