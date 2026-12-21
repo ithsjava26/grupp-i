@@ -11,7 +11,7 @@ class SearchResultTest {
     private final String fileName = "test.txt";
     private final String text = "Detta är ett testdokument.";
     private final double score = 0.85;
-    private final Integer chunkIndex = 0;
+    private final int chunkIndex = 0;
 
     @Test
     void shouldCreateSearchResultWithValidValues() {
