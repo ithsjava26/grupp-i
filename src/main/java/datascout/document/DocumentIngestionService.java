@@ -164,4 +164,5 @@ public class DocumentIngestionService {
     private boolean isFile(Path path) {
         return Files.isRegularFile(path);
     }
+
 }

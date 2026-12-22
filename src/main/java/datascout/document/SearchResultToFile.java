@@ -23,7 +23,7 @@ public class SearchResultToFile {
     // filen i datorn innan man anropar denna metod eftersom du redan har en loop med inläsning där. annars gör jag det
     //här no problemo!
     public Optional<Path> saveResultLocally() {
-        Path savePath = Path.of(System.getProperty("user.home"), "nedladdat_från_data-scout");
+        Path savePath = Path.of(System.getProperty("user.home"), "nedladdat_fran_data-scout");
 
         try {
             Files.createDirectories(savePath);
