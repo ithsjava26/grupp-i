@@ -63,7 +63,7 @@ public class DocumentIngestionService {
             System.err.println("Sökvägen hittades inte: " + rootPath.toAbsolutePath());
             String homeFolder = System.getProperty("user.home");
             Path homePath = Path.of(homeFolder);
-            System.err.println("Testa att börja med: " + homePath);
+            System.err.println("Testa att börja med: " + homePath + "<mapp/fil>");
 
         }
     }
