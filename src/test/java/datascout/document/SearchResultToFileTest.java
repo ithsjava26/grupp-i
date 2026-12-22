@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SearchResultToFileTest {
 
-    private static final String SAVE_FOLDER = "nedladdat_från_data-scout";
+    private static final String SAVE_FOLDER = "nedladdat_fran_data-scout";
     private static final String HASH = "a".repeat(64);
 
     @TempDir

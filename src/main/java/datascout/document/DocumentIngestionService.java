@@ -55,10 +55,18 @@ public class DocumentIngestionService {
     public void ingestPath(String path) {
         Path rootPath = Path.of(path).normalize();
         if (isDirectory(rootPath)) {
-            ingestDirectory(path);
+            if (isConfirmedWithUser(rootPath)) {
+                ingestDirectory(path);
+            } else {
+                IO.println("Import avbruten.(endast stort Y bekräftar)");
+            }
         } else if (isFile(rootPath)) {
-            Path normalizedFile = rootPath.toAbsolutePath().normalize();
-            ingestFile(normalizedFile.getParent(), normalizedFile);
+            if (isConfirmedWithUser(rootPath)) {
+                Path normalizedFile = rootPath.toAbsolutePath().normalize();
+                ingestFile(normalizedFile.getParent(), normalizedFile);
+            } else {
+                IO.println("Import avbruten.(endast stort Y bekräftar)");
+            }
         } else {
             System.err.println("Sökvägen hittades inte: " + rootPath.toAbsolutePath());
             String homeFolder = System.getProperty("user.home");
@@ -163,5 +171,13 @@ public class DocumentIngestionService {
 
     private boolean isFile(Path path) {
         return Files.isRegularFile(path);
+    }
+
+    private boolean isConfirmedWithUser(Path path) {
+        String choice = IO.readln
+                ("OBSERVERA: Innehållet i följande mapp/fil : " + path + "\n" +
+                        " kommer att skickas till en extern API-tjänst (OpenRouter) och sparas i en molndatabas (MongoDB Atlas).\n" +
+                        "Är du säker på att du vill fortsätta?: (Y/N)");
+        return choice != null && choice.trim().equals("Y");
     }
 }
