@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.testcontainers.mongodb.MongoDBAtlasLocalContainer;
 import org.bson.Document;
 
+import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,6 +31,7 @@ class SearchIntegrationTest {
     private static ChunkRepository chunkRepository;
     private static FullTextSearch fullTextSearch;
     private ObjectId testDocumentId;
+    private static SemanticSearch semanticSearch;
 
     @BeforeAll
     static void setUp() {
@@ -42,6 +45,7 @@ class SearchIntegrationTest {
         chunkRepository = new ChunkRepository(database);
         chunkRepository.waitForVectorIndex();
         fullTextSearch = new FullTextSearch(chunkRepository);
+        semanticSearch = new SemanticSearch(chunkRepository, new TestEmbeddingService());
     }
 
     @AfterEach
@@ -85,5 +89,81 @@ class SearchIntegrationTest {
         assertFalse(results.isEmpty());
         assertEquals("astronomi.txt", results.get(0).getFileName());
         assertTrue(results.get(0).getText().contains("Jupiter"));
+    }
+
+    @Test
+    void fullTextSearchReturnsEmptyListWhenNoMatch() {
+        // Arrange
+        testDocumentId = new ObjectId();
+
+        DocumentChunk chunk = new DocumentChunk(
+                testDocumentId,
+                "astronomi.txt",
+                0,
+                "Jupiter är den största planeten i vårt solsystem.",
+                Collections.nCopies(1536, 0.1)
+        );
+
+        chunkRepository.saveChunks(List.of(chunk));
+
+        // Act
+        List<SearchResult> results =
+                fullTextSearch.search("uniktsokord123xyz", 10);
+
+        // Assert
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    void semanticSearchFindsMatchingChunk() throws IOException, InterruptedException {
+        // Arrange
+        testDocumentId = new ObjectId();
+
+        DocumentChunk chunk = new DocumentChunk(
+                testDocumentId,
+                "astronomi.txt",
+                0,
+                "Jupiter är den största planeten i vårt solsystem.",
+                Collections.nCopies(1536, 0.1)
+        );
+
+        chunkRepository.saveChunks(List.of(chunk));
+
+        // Act
+        List<SearchResult> results = waitForSemanticResults("stor planet", 10);
+
+        // Assert
+        assertFalse(results.isEmpty());
+        assertEquals("astronomi.txt", results.get(0).getFileName());
+        assertTrue(results.get(0).getText().contains("Jupiter"));
+    }
+
+    private List<SearchResult> waitForSemanticResults(String query, int limit)
+            throws IOException, InterruptedException {
+
+        for (int attempt = 0; attempt < 30; attempt++) {
+            List<SearchResult> results = semanticSearch.search(query, limit);
+            IO.println("Försök: " + (attempt + 1));
+
+            if (!results.isEmpty()) {
+                return results;
+            }
+
+            Thread.sleep(500);
+        }
+
+        return List.of();
+    }
+}
+
+class TestEmbeddingService extends EmbeddingService {
+
+    TestEmbeddingService() {
+        super("fake-api-key");
+    }
+
+    @Override
+    public List<Double> createEmbedding(String text) {
+        return Collections.nCopies(1536, 0.1);
     }
 }
