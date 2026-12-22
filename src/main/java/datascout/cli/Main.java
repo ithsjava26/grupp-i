@@ -33,12 +33,13 @@ import java.util.function.Supplier;
                 RedisClient redisClient = RedisClient.create(redisHost, redisPort)) {
 
             /* Mellan detta try/catch block kommer hela programmet köras!
-            på detta sätt behöver vi bara koppla upp oss en gång till clustret.*/
+            På detta sätt behöver vi bara koppla upp oss en gång till clustret.*/
 
 
                 MongoDatabase database = mongoClient.getDatabase(AppConfig.DATABASE_NAME);
                 DocumentRepository documentRepository = new DocumentRepository(database);
                 ChunkRepository chunkRepository = new ChunkRepository(database);
+                chunkRepository.createVectorIndex();
                 chunkRepository.checkVectorIndexStatus();
                 TextChunker textChunker = new TextChunker(AppConfig.CHUNK_SIZE, AppConfig.CHUNK_OVERLAP);
                 RedisCache redisCache = new RedisCache(redisClient);

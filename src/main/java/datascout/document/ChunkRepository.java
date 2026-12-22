@@ -25,7 +25,6 @@ public class ChunkRepository {
         this.collection = database.getCollection("chunks");
         this.collection.createIndex(Indexes.text("text"));
 
-        createVectorIndex();
     }
 
     public void deleteByDocumentId(ObjectId documentId) {
@@ -164,7 +163,7 @@ public class ChunkRepository {
         }
     }
 
-    private void createVectorIndex() {
+    public void createVectorIndex() {
         String indexName = "vector_index";
 
         List<Document> indexes = collection.listSearchIndexes().into(new ArrayList<>());

@@ -43,6 +43,7 @@ class SearchIntegrationTest {
                 mongoContainer.getConnectionString());
         database = mongoClient.getDatabase("dataScoutTest");
         chunkRepository = new ChunkRepository(database);
+        chunkRepository.createVectorIndex();
         chunkRepository.waitForVectorIndex();
         fullTextSearch = new FullTextSearch(chunkRepository);
         semanticSearch = new SemanticSearch(chunkRepository, new TestEmbeddingService());
