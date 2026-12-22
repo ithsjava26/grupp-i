@@ -11,8 +11,6 @@ import com.mongodb.client.model.Projections;
 import com.mongodb.client.model.Sorts;
 import com.mongodb.client.model.SearchIndexModel;
 import com.mongodb.client.model.SearchIndexType;
-import com.mongodb.client.model.Aggregates;
-import com.mongodb.client.model.Projections;
 import org.bson.conversions.Bson;
 
 import java.util.ArrayList;
